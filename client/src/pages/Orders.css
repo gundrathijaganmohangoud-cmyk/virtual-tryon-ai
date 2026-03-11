@@ -1,0 +1,137 @@
+.orders-page {
+  padding: 30px 40px;
+  max-width: 900px;
+  margin: 0 auto;
+  font-family: Arial, sans-serif;
+}
+
+.orders-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.orders-header h1 { font-size: 2rem; color: #1a1a2e; }
+.orders-header p { color: #888; }
+
+.orders-loading {
+  text-align: center;
+  padding: 80px;
+  font-size: 1.2rem;
+  color: #666;
+}
+
+.no-orders {
+  text-align: center;
+  padding: 60px;
+  color: #888;
+}
+
+.no-orders p { font-size: 1.3rem; margin-bottom: 20px; }
+.no-orders button {
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #e91e8c, #c2185b);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.order-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  border: 1px solid #f0f0f0;
+}
+
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.order-id {
+  font-weight: bold;
+  color: #1a1a2e;
+  font-size: 1rem;
+  letter-spacing: 1px;
+}
+
+.order-date {
+  color: #888;
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+.order-badges {
+  display: flex;
+  gap: 8px;
+}
+
+.status-badge {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.status-badge.green { background: #e8f5e9; color: #28a745; }
+.status-badge.blue { background: #e3f2fd; color: #1976d2; }
+.status-badge.orange { background: #fff8e1; color: #f57c00; }
+.status-badge.red { background: #ffeaea; color: #e53935; }
+
+.order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 10px;
+}
+
+.order-item img {
+  width: 55px;
+  height: 55px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+
+.oi-name { font-weight: bold; color: #1a1a2e; font-size: 0.9rem; }
+.oi-meta { color: #888; font-size: 0.8rem; margin-top: 3px; }
+.oi-price {
+  margin-left: auto;
+  font-weight: bold;
+  color: #e91e8c;
+}
+
+.order-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid #f0f0f0;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.order-total strong {
+  color: #1a1a2e;
+  font-size: 1.1rem;
+}

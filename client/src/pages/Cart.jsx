@@ -111,7 +111,9 @@ const Cart = () => {
             <span>Total</span>
             <span>₹{total}</span>
           </div>
-          <button className="checkout-btn">Proceed to Checkout</button>
+          <button className="checkout-btn" onClick={() => navigate('/checkout')}>
+  Proceed to Checkout
+</button>
         </div>
       </div>
     </div>

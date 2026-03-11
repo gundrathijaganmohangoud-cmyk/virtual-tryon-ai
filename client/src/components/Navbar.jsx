@@ -31,6 +31,7 @@ const Navbar = () => {
               {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
             </Link>
             <span className="navbar-user">Hi, {user.name}</span>
+            <Link to="/orders">My Orders</Link>
             {user.role === 'admin' && <Link to="/admin">Admin</Link>}
             <button onClick={handleLogout} className="navbar-btn">
               <FiLogOut /> Logout

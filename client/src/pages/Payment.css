@@ -1,0 +1,241 @@
+.payment-page {
+  padding: 30px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+  font-family: Arial, sans-serif;
+}
+
+.payment-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.payment-header h1 { font-size: 2rem; color: #1a1a2e; }
+.payment-header p { color: #666; }
+
+.payment-container {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 40px;
+}
+
+.payment-form h2,
+.payment-summary h2 {
+  font-size: 1.2rem;
+  color: #1a1a2e;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.payment-methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.method-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid #eee;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+}
+
+.method-card:hover { border-color: #667eea; }
+.method-card.active {
+  border-color: #667eea;
+  background: #f0f0ff;
+  color: #667eea;
+}
+
+.card-preview {
+  background: linear-gradient(135deg, #1a1a2e, #4a4a8a);
+  border-radius: 16px;
+  padding: 24px;
+  color: white;
+  margin-bottom: 24px;
+}
+
+.card-preview-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.card-chip { font-size: 1.2rem; letter-spacing: -4px; }
+.card-brand { font-size: 1.2rem; font-style: italic; font-weight: bold; }
+
+.card-number-preview {
+  font-size: 1.3rem;
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+  font-family: monospace;
+}
+
+.card-preview-bottom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.form-group {
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.form-group label {
+  display: block;
+  font-weight: bold;
+  color: #1a1a2e;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #eee;
+  border-radius: 10px;
+  font-size: 1rem;
+  outline: none;
+  transition: border 0.2s;
+  box-sizing: border-box;
+}
+
+.form-group input:focus { border-color: #667eea; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.cod-info {
+  background: #fff8e1;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  color: #666;
+  line-height: 1.8;
+}
+
+.pay-btn {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, #e91e8c, #c2185b);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: opacity 0.2s;
+}
+
+.pay-btn:hover { opacity: 0.9; }
+.pay-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.processing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.secure-text {
+  text-align: center;
+  color: #28a745;
+  font-size: 0.85rem;
+  margin-top: 12px;
+}
+
+.payment-summary {
+  background: #f8f9fa;
+  border-radius: 16px;
+  padding: 24px;
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+}
+
+.ps-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.ps-item img {
+  width: 55px;
+  height: 55px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+
+.ps-name { font-weight: bold; font-size: 0.9rem; color: #1a1a2e; }
+.ps-meta { color: #888; font-size: 0.8rem; margin-top: 2px; }
+.ps-price {
+  margin-left: auto;
+  font-weight: bold;
+  color: #e91e8c;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.ps-divider { height: 1px; background: #e0e0e0; margin: 16px 0; }
+
+.ps-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+.ps-row.total {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #1a1a2e;
+  margin-top: 8px;
+}
+
+.free { color: #28a745; font-weight: bold; }
+
+.shipping-info {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+  font-size: 0.9rem;
+  color: #555;
+  line-height: 1.8;
+}
+
+.shipping-info h3 {
+  color: #1a1a2e;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}

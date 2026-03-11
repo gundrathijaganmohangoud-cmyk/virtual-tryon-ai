@@ -1,15 +1,28 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { toast } from 'react-toastify';
 import API from '../api/axios';
 import './ProductDetail.css';
 
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { addToCart } = useCart();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
+  const [adding, setAdding] = useState(false);
+  const handleTryOn = () => {
+  if (!user) {
+    toast.error('Please login to use Try-On');
+    return navigate('/login');
+  }
+  navigate('/tryon', { state: { product } });
+};
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -25,6 +38,22 @@ const ProductDetail = () => {
     };
     fetchProduct();
   }, [id]);
+
+  const handleAddToCart = async () => {
+    if (!user) {
+      toast.error('Please login to add to cart!');
+      navigate('/login');
+      return;
+    }
+    setAdding(true);
+    const success = await addToCart(id, 1, selectedSize, selectedColor);
+    if (success) {
+      toast.success(`${product.name} added to cart!`);
+    } else {
+      toast.error('Failed to add to cart');
+    }
+    setAdding(false);
+  };
 
   if (loading) return <div className="loading">Loading...</div>;
   if (!product) return <div className="loading">Product not found</div>;
@@ -79,7 +108,17 @@ const ProductDetail = () => {
             {product.stock > 0 ? `✅ In Stock (${product.stock})` : '❌ Out of Stock'}
           </p>
 
-          <button className="try-on-btn">🤖 Virtual Try-On</button>
+          <button
+            className="add-cart-btn"
+            onClick={handleAddToCart}
+            disabled={adding || product.stock === 0}
+          >
+            {adding ? 'Adding...' : '🛒 Add to Cart'}
+          </button>
+
+          <button className="try-on-btn" onClick={handleTryOn}>
+  👗 Virtual Try-On
+</button>
         </div>
       </div>
     </div>

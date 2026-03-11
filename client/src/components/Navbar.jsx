@@ -1,10 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FiShoppingBag, FiUser, FiLogOut } from 'react-icons/fi';
+import { useCart } from '../context/CartContext';
+import { FiShoppingBag, FiShoppingCart, FiUser, FiLogOut } from 'react-icons/fi';
 import './Navbar.css';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
+  const { cartCount } = useCart();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -24,6 +26,10 @@ const Navbar = () => {
 
         {user ? (
           <>
+            <Link to="/cart" className="cart-link">
+              <FiShoppingCart />
+              {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+            </Link>
             <span className="navbar-user">Hi, {user.name}</span>
             {user.role === 'admin' && <Link to="/admin">Admin</Link>}
             <button onClick={handleLogout} className="navbar-btn">

@@ -61,3 +61,27 @@
 .navbar-btn:hover {
   background: #c73652;
 }
+/* Add this at the bottom of Navbar.css */
+
+.cart-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: 1.3rem;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  background: #e94560;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: bold;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

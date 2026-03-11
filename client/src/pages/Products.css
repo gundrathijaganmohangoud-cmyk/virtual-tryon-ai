@@ -87,3 +87,27 @@
   font-size: 1.2rem;
   color: #666;
 }
+/* Add this at the bottom of ProductDetail.css */
+
+.add-cart-btn {
+  width: 100%;
+  padding: 15px;
+  background: #1a1a2e;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: background 0.3s;
+}
+
+.add-cart-btn:hover {
+  background: #16213e;
+}
+
+.add-cart-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}

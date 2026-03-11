@@ -1,0 +1,120 @@
+.product-detail {
+  padding: 30px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  color: #1a1a2e;
+  margin-bottom: 20px;
+}
+
+.back-btn:hover {
+  color: #e94560;
+}
+
+.detail-container {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.detail-image {
+  flex: 1;
+  min-width: 300px;
+}
+
+.detail-image img {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.detail-info {
+  flex: 1;
+  min-width: 300px;
+}
+
+.detail-info h1 {
+  color: #1a1a2e;
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.detail-price {
+  color: #e94560;
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.detail-desc {
+  color: #666;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.detail-options {
+  margin-bottom: 20px;
+}
+
+.option-group {
+  margin-bottom: 15px;
+}
+
+.option-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #1a1a2e;
+}
+
+.option-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.option-buttons button {
+  padding: 8px 16px;
+  border: 2px solid #ddd;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  text-transform: capitalize;
+  transition: all 0.3s;
+}
+
+.option-buttons button.active,
+.option-buttons button:hover {
+  border-color: #e94560;
+  background: #e94560;
+  color: white;
+}
+
+.detail-stock {
+  font-size: 1rem;
+  margin-bottom: 20px;
+}
+
+.try-on-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #e94560, #c73652);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.try-on-btn:hover {
+  transform: scale(1.02);
+}

@@ -1,22 +1,26 @@
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import API from '../api/axios';
 import { toast } from 'react-toastify';
+
 import './TryOn.css';
+
+
 
 const TryOn = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const canvasRef = useRef(null);
-
   const product = location.state?.product || null;
 
-  const [userPhoto, setUserPhoto] = useState(null);
+  const imageInputRef = useRef(null);
+  const canvasRef = useRef(null);
   const [userPhotoUrl, setUserPhotoUrl] = useState('');
-  const [uploading, setUploading] = useState(false);
+  const [userPhotoFile, setUserPhotoFile] = useState(null);
+  const [processing, setProcessing] = useState(false);
   const [tryOnDone, setTryOnDone] = useState(false);
+  const [resultImage, setResultImage] = useState('');
+  const [mode, setMode] = useState('ai'); // 'ai' or 'quick'
   const [step, setStep] = useState(1);
 
   useEffect(() => {
@@ -29,109 +33,211 @@ const TryOn = () => {
   const handlePhotoChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      setUserPhoto(file);
+      setUserPhotoFile(file);
       setUserPhotoUrl(URL.createObjectURL(file));
       setTryOnDone(false);
+      setResultImage('');
       setStep(2);
     }
   };
 
-  const handleUpload = async () => {
-    if (!userPhoto) return toast.error('Please select a photo first');
-    if (!product) return toast.error('No product selected');
+  // MODE 1 — Fal.ai Realistic AI Try-On
+  const handleAITryOn = async () => {
+  if (!userPhotoFile) return toast.error('Please upload your photo!');
+  if (!product) return toast.error('No product selected!');
 
-    setUploading(true);
+  setProcessing(true);
+  toast.info('🤖 Uploading photo to AI...');
+
+  try {
+    // Step 1 - Upload user photo to cloudinary via backend
+    const formData = new FormData();
+    formData.append('photo', userPhotoFile);
+
+    const uploadRes = await fetch('http://localhost:5000/api/tryon/upload-photo', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: formData,
+    });
+
+    const uploadData = await uploadRes.json();
+
+    if (!uploadData.photoUrl) {
+      throw new Error('Photo upload failed');
+    }
+
+    toast.info('🤖 AI is generating realistic try-on... (30 seconds)');
+
+    // Step 2 - Call Fal.ai via backend
+    const falRes = await fetch('http://localhost:5000/api/faltryon/generate', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+  },
+  body: JSON.stringify({
+    modelImageUrl: uploadData.photoUrl,
+    garmentImageUrl: product.image,
+  }),
+});
+
+// Check if response is ok before parsing
+const responseText = await falRes.text();
+console.log('Faltryon response:', responseText);
+
+let falData;
+try {
+  falData = JSON.parse(responseText);
+} catch (e) {
+  throw new Error(`Server returned: ${responseText.slice(0, 100)}`);
+}
+
+    if (falData?.resultUrl) {
+      setResultImage(falData.resultUrl);
+      setTryOnDone(true);
+      setStep(3);
+      toast.success('🎉 Realistic AI Try-On complete!');
+    } else {
+      throw new Error(falData.message || 'AI generation failed');
+    }
+
+  } catch (err) {
+    console.error(err);
+    toast.error(`AI failed: ${err.message}`);
+  }
+
+  setProcessing(false);
+};
+
+  // MODE 2 — MediaPipe Quick Try-On (fallback)
+  const handleQuickTryOn = async () => {
+    if (!userPhotoUrl) return toast.error('Please upload your photo!');
+    if (!product) return toast.error('No product selected!');
+
+    setProcessing(true);
+
     try {
-      const formData = new FormData();
-      formData.append('photo', userPhoto);
+      const { Pose } = await import('@mediapipe/pose');
 
-      const res = await API.post('/api/tryon/upload-photo', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      const pose = new Pose({
+        locateFile: (file) =>
+          `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`,
       });
 
-      await renderTryOn(res.data.photoUrl, product.image);
-      setStep(3);
-      setTryOnDone(true);
-      toast.success('Try-On complete! 🎉');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Upload failed');
-    }
-    setUploading(false);
-  };
-
-  const renderTryOn = (photoUrl, productImageUrl) => {
-    return new Promise((resolve) => {
-      const canvas = canvasRef.current;
-      const ctx = canvas.getContext('2d');
+      pose.setOptions({
+        modelComplexity: 1,
+        smoothLandmarks: true,
+        enableSegmentation: false,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5,
+      });
 
       const userImg = new Image();
-      userImg.crossOrigin = 'anonymous';
-      userImg.src = photoUrl;
+      userImg.src = userPhotoUrl;
+      await new Promise((resolve) => { userImg.onload = resolve; });
 
-      userImg.onload = () => {
-        canvas.width = 500;
-        canvas.height = 600;
+      pose.onResults((results) => {
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d');
+        canvas.width = userImg.width;
+        canvas.height = userImg.height;
+        ctx.drawImage(userImg, 0, 0, canvas.width, canvas.height);
 
-        // Draw user photo as background
-        ctx.drawImage(userImg, 0, 0, 500, 600);
+        if (results.poseLandmarks?.[11] && results.poseLandmarks?.[12]) {
+          const landmarks = results.poseLandmarks;
+          const leftShoulder = landmarks[11];
+          const rightShoulder = landmarks[12];
+          const leftHip = landmarks[23];
+          const rightHip = landmarks[24];
 
-        // Add clothing overlay
-        const clothImg = new Image();
-        clothImg.crossOrigin = 'anonymous';
-        clothImg.src = productImageUrl;
+          const lsX = leftShoulder.x * canvas.width;
+          const rsX = rightShoulder.x * canvas.width;
+          const lsY = leftShoulder.y * canvas.height;
+          const rsY = rightShoulder.y * canvas.height;
+          const lhY = leftHip ? leftHip.y * canvas.height : lsY + canvas.height * 0.3;
+          const rhY = rightHip ? rightHip.y * canvas.height : rsY + canvas.height * 0.3;
 
-        clothImg.onload = () => {
-          // Overlay clothing in the center-torso area
-          ctx.globalAlpha = 0.82;
-          ctx.drawImage(clothImg, 100, 150, 300, 320);
-          ctx.globalAlpha = 1.0;
+          const shoulderWidth = Math.abs(lsX - rsX);
+          const dressWidth = shoulderWidth * 1.6;
+          const torsoHeight = Math.abs(((lhY + rhY) / 2) - ((lsY + rsY) / 2));
+          const dressHeight = torsoHeight * 1.4;
+          const centerX = (lsX + rsX) / 2;
+          const topY = Math.min(lsY, rsY) - dressHeight * 0.15;
 
-          // Add brand watermark
-          ctx.fillStyle = 'rgba(0,0,0,0.5)';
-          ctx.fillRect(0, 560, 500, 40);
-          ctx.fillStyle = 'white';
-          ctx.font = 'bold 14px Arial';
-          ctx.fillText('Virtual Try-On AI ✨', 160, 585);
+          const dressImg = new Image();
+          dressImg.crossOrigin = 'anonymous';
+          dressImg.src = product.image;
+          dressImg.onload = () => {
+            ctx.globalAlpha = 0.92;
+            ctx.drawImage(dressImg, centerX - dressWidth / 2, topY, dressWidth, dressHeight);
+            ctx.globalAlpha = 1.0;
 
-          resolve();
-        };
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.fillRect(0, canvas.height - 36, canvas.width, 36);
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${canvas.width * 0.03}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.fillText('Virtual Try-On AI ✨', canvas.width / 2, canvas.height - 12);
 
-        clothImg.onerror = () => {
-          ctx.globalAlpha = 0.5;
-          ctx.fillStyle = '#c8a96e';
-          ctx.fillRect(100, 150, 300, 320);
-          ctx.globalAlpha = 1.0;
-          ctx.fillStyle = 'white';
-          ctx.font = 'bold 18px Arial';
-          ctx.fillText(product.name, 130, 320);
-          resolve();
-        };
-      };
-    });
+            setResultImage('');
+            setTryOnDone(true);
+            setStep(3);
+            setProcessing(false);
+            toast.success('✅ Quick Try-On complete!');
+          };
+        } else {
+          setProcessing(false);
+          toast.warning('Body not detected. Try a full body photo!');
+        }
+      });
+
+      await pose.send({ image: userImg });
+
+    } catch (err) {
+      console.error(err);
+      toast.error('Try-on failed. Please try again!');
+      setProcessing(false);
+    }
+  };
+
+  const handleGenerate = () => {
+    if (mode === 'ai') {
+      handleAITryOn();
+    } else {
+      handleQuickTryOn();
+    }
   };
 
   const handleDownload = () => {
-    const canvas = canvasRef.current;
-    const link = document.createElement('a');
-    link.download = `tryon-${product?.name || 'outfit'}.png`;
-    link.href = canvas.toDataURL();
-    link.click();
-    toast.success('Image downloaded! 📥');
+    if (resultImage) {
+      const link = document.createElement('a');
+      link.download = `tryon-${product?.name || 'outfit'}.png`;
+      link.href = resultImage;
+      link.target = '_blank';
+      link.click();
+    } else {
+      const canvas = canvasRef.current;
+      const link = document.createElement('a');
+      link.download = `tryon-${product?.name || 'outfit'}.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+    toast.success('Downloaded! 📥');
   };
 
   return (
     <div className="tryon-page">
       <div className="tryon-header">
         <h1>👗 Virtual Try-On Studio</h1>
-        <p>See how clothes look on YOU before buying!</p>
+        <p>AI powered realistic virtual try-on!</p>
       </div>
 
       <div className="tryon-container">
-
-        {/* LEFT — Steps */}
+        {/* LEFT */}
         <div className="tryon-left">
 
-          {/* Product Info */}
           {product ? (
             <div className="selected-product">
               <h3>Selected Item</h3>
@@ -150,6 +256,35 @@ const TryOn = () => {
             </div>
           )}
 
+          {/* Mode Selector */}
+          <div className="mode-selector">
+            <p className="mode-title">Try-On Mode:</p>
+            <div className="mode-buttons">
+              <button
+                className={`mode-btn ${mode === 'ai' ? 'active' : ''}`}
+                onClick={() => setMode('ai')}
+              >
+                🤖 AI Realistic
+              </button>
+              <button
+                className={`mode-btn ${mode === 'quick' ? 'active' : ''}`}
+                onClick={() => setMode('quick')}
+              >
+                ⚡ Quick Preview
+              </button>
+            </div>
+            {mode === 'ai' && (
+              <p className="mode-desc">
+                ✨ Generates a realistic photo of you wearing the outfit!
+              </p>
+            )}
+            {mode === 'quick' && (
+              <p className="mode-desc">
+                ⚡ Instant overlay using body detection. Faster but less realistic.
+              </p>
+            )}
+          </div>
+
           {/* Steps */}
           <div className="steps">
             <div className={`step ${step >= 1 ? 'active' : ''}`}>
@@ -158,7 +293,7 @@ const TryOn = () => {
             </div>
             <div className={`step ${step >= 2 ? 'active' : ''}`}>
               <span className="step-num">2</span>
-              <span>Generate try-on</span>
+              <span>{mode === 'ai' ? 'AI generates try-on' : 'Body detected'}</span>
             </div>
             <div className={`step ${step >= 3 ? 'active' : ''}`}>
               <span className="step-num">3</span>
@@ -166,37 +301,46 @@ const TryOn = () => {
             </div>
           </div>
 
-          {/* Upload Photo */}
-          <div className="upload-section">
-            <label className="upload-label">
-              📷 Choose Your Photo
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoChange}
-                style={{ display: 'none' }}
-              />
-            </label>
-            {userPhotoUrl && (
-              <div className="photo-preview">
-                <img src={userPhotoUrl} alt="Your photo" />
-                <p>✅ Photo ready!</p>
-              </div>
-            )}
+          {/* Tips */}
+          <div className="tips-box">
+            <p>📸 <strong>Tips for best results:</strong></p>
+            <p>✅ Full body photo</p>
+            <p>✅ Stand straight facing camera</p>
+            <p>✅ Good lighting</p>
+            <p>✅ Plain background</p>
           </div>
 
-          {/* Generate Button */}
+          {/* Upload */}
+          <label className="upload-label">
+            📷 Choose Your Photo
+            <input
+              type="file"
+              accept="image/*"
+              ref={imageInputRef}
+              onChange={handlePhotoChange}
+              style={{ display: 'none' }}
+            />
+          </label>
+
+          {userPhotoUrl && (
+            <div className="photo-preview">
+              <img src={userPhotoUrl} alt="Your photo" />
+              <p>✅ Photo ready!</p>
+            </div>
+          )}
+
           {userPhotoUrl && product && (
             <button
               className="generate-btn"
-              onClick={handleUpload}
-              disabled={uploading}
+              onClick={handleGenerate}
+              disabled={processing}
             >
-              {uploading ? '⏳ Generating...' : '✨ Generate Try-On'}
+              {processing
+                ? mode === 'ai' ? '🤖 AI Generating...' : '⚡ Processing...'
+                : mode === 'ai' ? '🤖 Generate AI Try-On' : '⚡ Quick Try-On'}
             </button>
           )}
 
-          {/* Download Button */}
           {tryOnDone && (
             <button className="download-btn" onClick={handleDownload}>
               📥 Download Result
@@ -204,20 +348,41 @@ const TryOn = () => {
           )}
         </div>
 
-        {/* RIGHT — Canvas Result */}
+        {/* RIGHT - Result */}
         <div className="tryon-right">
           <h3>Try-On Preview</h3>
-          {!tryOnDone && (
+          {!tryOnDone && !processing && (
             <div className="canvas-placeholder">
               <p>👆 Upload your photo and click Generate!</p>
             </div>
           )}
+          {processing && (
+            <div className="canvas-placeholder">
+              <p>{mode === 'ai' ? '🤖 AI is generating your realistic try-on...' : '⚡ Detecting body pose...'}</p>
+              <p className="processing-sub">This may take 20-30 seconds</p>
+              <div className="ai-spinner" />
+            </div>
+          )}
+
+          {/* AI Result Image */}
+          {tryOnDone && resultImage && (
+            <img
+              src={resultImage}
+              alt="AI Try-On Result"
+              style={{ width: '100%', borderRadius: '12px' }}
+            />
+          )}
+
+          {/* Quick Mode Canvas */}
           <canvas
             ref={canvasRef}
-            style={{ display: tryOnDone ? 'block' : 'none', borderRadius: '12px', maxWidth: '100%' }}
+            style={{
+              display: tryOnDone && !resultImage ? 'block' : 'none',
+              borderRadius: '12px',
+              maxWidth: '100%',
+            }}
           />
         </div>
-
       </div>
     </div>
   );

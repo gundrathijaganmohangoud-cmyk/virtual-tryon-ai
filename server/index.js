@@ -8,6 +8,7 @@ const productRoutes = require('./routes/products');
 const cartRoutes = require('./routes/cartRoutes');
 const tryonRoutes = require('./routes/tryon');
 const orderRoutes = require('./routes/orders');
+const faltryonRoutes = require('./routes/faltryon');
 
 dotenv.config();
 
@@ -24,6 +25,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/tryon', tryonRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/faltryon', faltryonRoutes);
 
 const PORT = process.env.PORT || 5000;
 

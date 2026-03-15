@@ -29,12 +29,13 @@ router.post('/generate', protect, async (req, res) => {
       fetchImageAsBlob(modelImageUrl),
       fetchImageAsBlob(garmentImageUrl),
     ]);
-
-    console.log('✅ Images fetched, connecting to IDM-VTON...');
-
+   console.log('HF Token loaded:', process.env.HF_TOKEN ? 'YES ✅' : 'NO ❌');
     const client = await Client.connect('yisol/IDM-VTON', {
-      hf_token: process.env.HF_TOKEN,
-    });
+  hf_token: process.env.HF_TOKEN,
+  headers: {
+    'Authorization': `Bearer ${process.env.HF_TOKEN}`,
+  },
+});
 
     console.log('✅ Connected! Running prediction...');
 

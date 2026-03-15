@@ -18,7 +18,7 @@ const productSchema = new mongoose.Schema({
   category: {
     type: String,
     required: [true, 'Category is required'],
-    enum: ['men', 'women', 'kids', 'accessories'],
+    enum: ['men', 'women', 'unisex'],
   },
   sizes: {
     type: [String],

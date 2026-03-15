@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
+import API from '../api/axios';
 
 import './TryOn.css';
 
@@ -22,6 +23,7 @@ const TryOn = () => {
   const [resultImage, setResultImage] = useState('');
   const [mode, setMode] = useState('ai'); // 'ai' or 'quick'
   const [step, setStep] = useState(1);
+  const [aiError, setAiError] = useState('');
 
   useEffect(() => {
     if (!user) {
@@ -47,6 +49,7 @@ const TryOn = () => {
   if (!product) return toast.error('No product selected!');
 
   setProcessing(true);
+  setAiError('');
   toast.info('🤖 Uploading photo to AI...');
 
   try {
@@ -72,27 +75,18 @@ const TryOn = () => {
 
     // Step 2 - Call Fal.ai via backend
     const falRes = await fetch('http://localhost:5000/api/faltryon/generate', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-  },
-  body: JSON.stringify({
-    modelImageUrl: uploadData.photoUrl,
-    garmentImageUrl: product.image,
-  }),
-});
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: JSON.stringify({
+        modelImageUrl: uploadData.photoUrl,
+        garmentImageUrl: product.image,
+      }),
+    });
 
-// Check if response is ok before parsing
-const responseText = await falRes.text();
-console.log('Faltryon response:', responseText);
-
-let falData;
-try {
-  falData = JSON.parse(responseText);
-} catch (e) {
-  throw new Error(`Server returned: ${responseText.slice(0, 100)}`);
-}
+    const falData = await falRes.json();
 
     if (falData?.resultUrl) {
       setResultImage(falData.resultUrl);
@@ -104,8 +98,9 @@ try {
     }
 
   } catch (err) {
-    console.error(err);
-    toast.error(`AI failed: ${err.message}`);
+    const errorMsg = err.message || 'Unknown error occurred';
+    setAiError(errorMsg);
+    toast.error(errorMsg, { autoClose: 8000 });
   }
 
   setProcessing(false);
@@ -351,9 +346,21 @@ try {
         {/* RIGHT - Result */}
         <div className="tryon-right">
           <h3>Try-On Preview</h3>
-          {!tryOnDone && !processing && (
+          {!tryOnDone && !processing && !aiError && (
             <div className="canvas-placeholder">
               <p>👆 Upload your photo and click Generate!</p>
+            </div>
+          )}
+          {!tryOnDone && !processing && aiError && (
+            <div className="canvas-placeholder" style={{ borderColor: 'var(--accent-coral)' }}>
+              <p style={{ color: 'var(--accent-coral)' }}>⚠️ {aiError}</p>
+              <button
+                className="generate-btn"
+                style={{ marginTop: '16px', fontSize: '14px' }}
+                onClick={() => { setMode('quick'); setAiError(''); }}
+              >
+                ⚡ Try Quick Preview Instead
+              </button>
             </div>
           )}
           {processing && (

@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
+import { FiPackage, FiShoppingBag } from 'react-icons/fi';
 import './OrderSuccess.css';
 
 const OrderSuccess = () => {
@@ -18,7 +19,7 @@ const OrderSuccess = () => {
       <div className="success-card">
         <div className="success-icon">🎉</div>
         <h1>Order Placed Successfully!</h1>
-        <p className="success-sub">Thank you for shopping with FitAI Fashion!</p>
+        <p className="success-sub">Thank you for shopping with Virtual TryOn & Shopping!</p>
 
         <div className="order-id">
           <span>Order ID:</span>
@@ -65,11 +66,11 @@ const OrderSuccess = () => {
         </div>
 
         <div className="success-actions">
-          <button className="view-orders-btn" onClick={() => navigate('/orders')}>
-            📦 View My Orders
+          <button className="success-actions__orders" onClick={() => navigate('/orders')}>
+            <FiPackage /> View My Orders
           </button>
-          <button className="shop-btn" onClick={() => navigate('/products')}>
-            🛍️ Continue Shopping
+          <button className="success-actions__shop" onClick={() => navigate('/products')}>
+            <FiShoppingBag /> Continue Shopping
           </button>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import API from '../api/axios';
 import { toast } from 'react-toastify';
+import { FiShoppingBag, FiMail, FiLock } from 'react-icons/fi';
 import './Auth.css';
 
 const Login = () => {
@@ -29,25 +30,40 @@ const Login = () => {
   return (
     <div className="auth-container">
       <form className="auth-form" onSubmit={handleSubmit}>
-        <h2>Login</h2>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Login'}
+        <div className="auth-form__brand">
+          <FiShoppingBag />
+          <span>Virtual TryOn & Shopping</span>
+        </div>
+        <h2>Welcome Back</h2>
+        <p className="auth-form__subtitle">Sign in to your account</p>
+        <div className="auth-form__field">
+          <FiMail className="auth-form__icon" />
+          <input
+            type="email"
+            placeholder="Email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            id="login-email"
+          />
+        </div>
+        <div className="auth-form__field">
+          <FiLock className="auth-form__icon" />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            id="login-password"
+          />
+        </div>
+        <button type="submit" disabled={loading} id="login-submit">
+          {loading ? 'Signing in...' : 'Sign In'}
         </button>
-        <p>Don't have an account? <Link to="/register">Register</Link></p>
+        <p className="auth-form__footer">
+          Don't have an account? <Link to="/register">Create one</Link>
+        </p>
       </form>
     </div>
   );

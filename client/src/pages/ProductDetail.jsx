@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { toast } from 'react-toastify';
+import { FiArrowLeft, FiShoppingCart, FiCamera } from 'react-icons/fi';
 import API from '../api/axios';
 import './ProductDetail.css';
 
@@ -16,13 +17,14 @@ const ProductDetail = () => {
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
   const [adding, setAdding] = useState(false);
+
   const handleTryOn = () => {
-  if (!user) {
-    toast.error('Please login to use Try-On');
-    return navigate('/login');
-  }
-  navigate('/tryon', { state: { product } });
-};
+    if (!user) {
+      toast.error('Please login to use Try-On');
+      return navigate('/login');
+    }
+    navigate('/tryon', { state: { product } });
+  };
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -59,66 +61,81 @@ const ProductDetail = () => {
   if (!product) return <div className="loading">Product not found</div>;
 
   return (
-    <div className="product-detail">
-      <button className="back-btn" onClick={() => navigate(-1)}>← Back</button>
+    <div className="detail-page">
+      <button className="detail-page__back" onClick={() => navigate(-1)} id="detail-back-btn">
+        <FiArrowLeft /> Back
+      </button>
 
-      <div className="detail-container">
-        <div className="detail-image">
+      <div className="detail-page__grid">
+        <div className="detail-page__image">
           <img src={product.image} alt={product.name} />
+          <span className="detail-page__category">{product.category}</span>
         </div>
 
-        <div className="detail-info">
+        <div className="detail-page__info">
           <h1>{product.name}</h1>
-          <p className="detail-price">₹{product.price}</p>
-          <p className="detail-desc">{product.description}</p>
+          <p className="detail-page__price">₹{product.price}</p>
+          <p className="detail-page__desc">{product.description}</p>
 
-          <div className="detail-options">
-            <div className="option-group">
-              <label>Size:</label>
-              <div className="option-buttons">
-                {product.sizes?.map((size) => (
-                  <button
-                    key={size}
-                    className={selectedSize === size ? 'active' : ''}
-                    onClick={() => setSelectedSize(size)}
-                  >
-                    {size}
-                  </button>
-                ))}
+          <div className="detail-page__options">
+            {product.sizes?.length > 0 && (
+              <div className="option-group">
+                <label>Size</label>
+                <div className="option-buttons">
+                  {product.sizes.map((size) => (
+                    <button
+                      key={size}
+                      className={`option-btn ${selectedSize === size ? 'option-btn--selected' : ''}`}
+                      onClick={() => setSelectedSize(size)}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            <div className="option-group">
-              <label>Color:</label>
-              <div className="option-buttons">
-                {product.colors?.map((color) => (
-                  <button
-                    key={color}
-                    className={selectedColor === color ? 'active' : ''}
-                    onClick={() => setSelectedColor(color)}
-                  >
-                    {color}
-                  </button>
-                ))}
+            {product.colors?.length > 0 && (
+              <div className="option-group">
+                <label>Color</label>
+                <div className="option-buttons">
+                  {product.colors.map((color) => (
+                    <button
+                      key={color}
+                      className={`option-btn ${selectedColor === color ? 'option-btn--selected' : ''}`}
+                      onClick={() => setSelectedColor(color)}
+                    >
+                      {color}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
-          <p className="detail-stock">
-            {product.stock > 0 ? `✅ In Stock (${product.stock})` : '❌ Out of Stock'}
+          <p className="detail-page__stock">
+            {product.stock > 0
+              ? <span className="detail-page__stock--in">✓ In Stock ({product.stock} available)</span>
+              : <span className="detail-page__stock--out">✗ Out of Stock</span>
+            }
           </p>
 
-          <button
-            className="add-cart-btn"
-            onClick={handleAddToCart}
-            disabled={adding || product.stock === 0}
-          >
-            {adding ? 'Adding...' : '🛒 Add to Cart'}
-          </button>
+          <div className="detail-page__actions">
+            <button
+              className="detail-page__cart-btn"
+              onClick={handleAddToCart}
+              disabled={adding || product.stock === 0}
+              id="detail-add-cart"
+            >
+              <FiShoppingCart />
+              {adding ? 'Adding...' : 'Add to Cart'}
+            </button>
 
-          <button className="try-on-btn" onClick={handleTryOn}>
-  👗 Virtual Try-On
-</button>
+            <button className="detail-page__tryon-btn" onClick={handleTryOn} id="detail-tryon">
+              <FiCamera />
+              Virtual Try-On
+            </button>
+          </div>
         </div>
       </div>
     </div>

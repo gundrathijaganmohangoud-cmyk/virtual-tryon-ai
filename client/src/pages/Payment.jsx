@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import API from '../api/axios';
+import { useCart } from '../context/CartContext';
 import { toast } from 'react-toastify';
 import './Payment.css';
 
 const Payment = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { fetchCart } = useCart();
 
   const { shippingAddress, cart, cartTotal } = location.state || {};
 
@@ -51,6 +53,7 @@ const Payment = () => {
       });
 
       toast.success('Order placed successfully! 🎉');
+      fetchCart();
       navigate('/order-success', { state: { order: res.data.order } });
     } catch (err) {
       toast.error(err.response?.data?.message || 'Order failed!');

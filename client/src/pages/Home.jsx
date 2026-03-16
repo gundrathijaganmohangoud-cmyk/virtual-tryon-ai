@@ -183,7 +183,7 @@ const Home = () => {
       <footer className="home-footer">
         <div className="footer-grid">
           <div className="footer-brand">
-            <h3>FitAI Fashion</h3>
+            <h3>Virtual TryOn Store</h3>
             <p>India's first AI-powered virtual try-on fashion store. Look great, feel confident!</p>
           </div>
           <div className="footer-links">
@@ -209,7 +209,7 @@ const Home = () => {
           </div>
         </div>
         <div className="footer-bottom">
-          <p>© 2026 FitAI Fashion. Built with ❤️ by Jagan Mohan Goud</p>
+          <p>© 2026 Virtual TryOn Store. Built with ❤️ by Jagan Mohan Goud</p>
         </div>
       </footer>
 

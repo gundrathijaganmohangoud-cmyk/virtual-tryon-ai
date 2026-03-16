@@ -42,8 +42,8 @@ const Navbar = () => {
         <Link to="/" className="navbar-logo">
           <FiShoppingBag className="logo-icon" />
           <div>
-            <span className="logo-text">FitAI</span>
-            <span className="logo-sub">FASHION</span>
+            <span className="logo-text">Virtual</span>
+            <span className="logo-sub">TRYON STORE</span>
           </div>
         </Link>
 

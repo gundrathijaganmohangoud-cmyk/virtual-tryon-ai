@@ -54,7 +54,7 @@ const TryOn = () => {
     const formData = new FormData();
     formData.append('photo', userPhotoFile);
 
-    const uploadRes = await fetch('http://localhost:5000/api/tryon/upload-photo', {
+    const uploadRes = await fetch(`${import.meta.env.VITE_API_URL}/api/tryon/upload-photo`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${localStorage.getItem('token')}`,
@@ -71,7 +71,7 @@ const TryOn = () => {
     toast.info('🤖 AI is generating realistic try-on... (30 seconds)');
 
     // Step 2 - Call Fal.ai via backend
-    const falRes = await fetch('http://localhost:5000/api/faltryon/generate', {
+    const falRes = await fetch(`${import.meta.env.VITE_API_URL}/api/faltryon/generate`, {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',

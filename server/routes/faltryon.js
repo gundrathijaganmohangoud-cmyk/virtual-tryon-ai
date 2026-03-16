@@ -1,9 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const protect = require('../middleware/authMiddleware');
+const cloudinary = require('cloudinary').v2;
 require('dotenv').config();
 
-// Helper to fetch image as blob
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
 const fetchImageAsBlob = async (url) => {
   const response = await fetch(url);
   const arrayBuffer = await response.arrayBuffer();
@@ -24,20 +30,19 @@ router.post('/generate', protect, async (req, res) => {
 
     const { Client } = await import('@gradio/client');
 
-    // Fetch both images as blobs
     const [modelBlob, garmentBlob] = await Promise.all([
       fetchImageAsBlob(modelImageUrl),
       fetchImageAsBlob(garmentImageUrl),
     ]);
-   console.log('HF Token loaded:', process.env.HF_TOKEN ? 'YES ✅' : 'NO ❌');
-    const client = await Client.connect('yisol/IDM-VTON', {
-  hf_token: process.env.HF_TOKEN,
-  headers: {
-    'Authorization': `Bearer ${process.env.HF_TOKEN}`,
-  },
-});
 
     console.log('✅ Connected! Running prediction...');
+
+    const client = await Client.connect('yisol/IDM-VTON', {
+      hf_token: process.env.HF_TOKEN,
+      headers: {
+        'Authorization': `Bearer ${process.env.HF_TOKEN}`,
+      },
+    });
 
     const result = await client.predict('/tryon', [
       { background: modelBlob, layers: [], composite: null },
@@ -50,26 +55,27 @@ router.post('/generate', protect, async (req, res) => {
     ]);
 
     console.log('✅ Prediction done!');
-    console.log('Result data:', JSON.stringify(result?.data?.[0]));
 
     if (result?.data?.[0]) {
       const imageData = result.data[0];
-      // Handle different response formats
-      if (imageData?.url) {
-        return res.status(200).json({ resultUrl: imageData.url });
-      } else if (imageData?.path) {
-        return res.status(200).json({ resultUrl: imageData.path });
-      } else if (typeof imageData === 'string') {
-        return res.status(200).json({ resultUrl: imageData });
-      }
+      let imageUrl = imageData?.url || imageData?.path || imageData;
+
+      // Upload result to Cloudinary
+      const uploadResult = await cloudinary.uploader.upload(imageUrl, {
+        folder: 'virtual-tryon-ai/results',
+      });
+
+      console.log('✅ Uploaded to Cloudinary:', uploadResult.secure_url);
+      return res.status(200).json({ resultUrl: uploadResult.secure_url });
     }
 
-    res.status(500).json({ message: 'No image in response', data: result?.data });
+    res.status(500).json({ message: 'No image in response' });
 
   } catch (error) {
-    console.error('Error details:', error);
+    console.error('Error:', error.message);
     res.status(500).json({ message: error.message });
   }
 });
 
 module.exports = router;
+

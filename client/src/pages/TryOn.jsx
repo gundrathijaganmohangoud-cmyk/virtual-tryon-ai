@@ -85,15 +85,14 @@ const TryOn = () => {
 });
 
 // Check if response is ok before parsing
-const responseText = await falRes.text();
-console.log('Faltryon response:', responseText);
-
-let falData;
-try {
-  falData = JSON.parse(responseText);
-} catch (e) {
-  throw new Error(`Server returned: ${responseText.slice(0, 100)}`);
+if (!falRes.ok) {
+  const errorText = await falRes.text();
+  console.error('Faltryon error response:', errorText);
+  throw new Error(`Server error (${falRes.status}): ${errorText.slice(0, 100)}`);
 }
+
+const falData = await falRes.json();
+console.log('Faltryon response:', falData);
 
     if (falData?.resultUrl) {
       setResultImage(falData.resultUrl);

@@ -51,105 +51,169 @@ router.post('/generate', protect, async (req, res) => {
       return res.status(400).json({ message: 'Both images are required' });
     }
 
-    console.log('🤖 AI Try-On: Fetching images...');
-
-    const { Client } = await import('@gradio/client');
-
-    // Fetch images
-    let modelBlob, garmentBlob;
-    try {
-      [modelBlob, garmentBlob] = await Promise.all([
-        fetchImageAsBlob(modelImageUrl),
-        fetchImageAsBlob(garmentImageUrl),
-      ]);
-    } catch (fetchError) {
-      console.error('Image fetch error:', fetchError);
-      return res.status(400).json({ 
-        message: 'Failed to fetch images. Ensure image URLs are accessible and not expired.',
-        error: fetchError.message 
-      });
+    // Validate image URLs
+    if (!modelImageUrl.startsWith('http') || !garmentImageUrl.startsWith('http')) {
+      return res.status(400).json({ message: 'Invalid image URLs' });
     }
 
-    console.log('✅ Images fetched! Connecting to AI model...');
+    console.log('🤖 AI Try-On: Fetching images...');
 
     try {
-      const client = await Client.connect('yisol/IDM-VTON', {
-        hf_token: process.env.HF_TOKEN,
-        headers: {
-          'Authorization': `Bearer ${process.env.HF_TOKEN}`,
-        },
-      });
+      const { Client } = await import('@gradio/client');
+
+      // Fetch images with proper error handling
+      let modelBlob, garmentBlob;
+      try {
+        const [modelRes, garmentRes] = await Promise.all([
+          fetch(modelImageUrl, { timeout: 15000 }),
+          fetch(garmentImageUrl, { timeout: 15000 }),
+        ]);
+
+        if (!modelRes.ok) {
+          throw new Error(`Model image fetch failed: ${modelRes.status}`);
+        }
+        if (!garmentRes.ok) {
+          throw new Error(`Garment image fetch failed: ${garmentRes.status}`);
+        }
+
+        const modelBuffer = await modelRes.arrayBuffer();
+        const garmentBuffer = await garmentRes.arrayBuffer();
+
+        modelBlob = new Blob([modelBuffer], { type: modelRes.headers.get('content-type') || 'image/jpeg' });
+        garmentBlob = new Blob([garmentBuffer], { type: garmentRes.headers.get('content-type') || 'image/jpeg' });
+      } catch (fetchError) {
+        console.error('Image fetch error:', fetchError);
+        return res.status(400).json({ 
+          message: 'Failed to fetch images. Ensure URLs are valid and images are accessible.',
+          error: fetchError.message 
+        });
+      }
+
+      console.log('✅ Images fetched! Connecting to AI model...');
+
+      let client;
+      try {
+        client = await Client.connect('yisol/IDM-VTON', {
+          hf_token: process.env.HF_TOKEN,
+          headers: {
+            'Authorization': `Bearer ${process.env.HF_TOKEN}`,
+          },
+        });
+      } catch (connectionError) {
+        console.error('HuggingFace connection error:', connectionError);
+        return res.status(503).json({ 
+          message: 'AI service temporarily unavailable. Please try again later.',
+          error: connectionError.message 
+        });
+      }
 
       console.log('✅ Connected to AI model! Running prediction...');
 
-      const result = await client.predict('/tryon', [
-        { background: modelBlob, layers: [], composite: null },
-        garmentBlob,
-        'upper body clothing',
-        true,
-        false,
-        30,
-        42,
-      ]);
+      let result;
+      try {
+        result = await client.predict('/tryon', [
+          { background: modelBlob, layers: [], composite: null },
+          garmentBlob,
+          'upper body clothing',
+          true,
+          false,
+          30,
+          42,
+        ]);
+      } catch (predictionError) {
+        console.error('Prediction error:', predictionError);
+        
+        // Check specific error types
+        if (predictionError.message?.includes('timeout') || predictionError.message?.includes('ECONNREFUSED')) {
+          return res.status(503).json({ 
+            message: 'AI processing timeout. Please try with a smaller image or try again later.',
+            error: 'Service temporarily busy'
+          });
+        }
+        
+        if (predictionError.message?.includes('429') || predictionError.message?.includes('rate limit')) {
+          return res.status(429).json({ 
+            message: 'Too many requests. Please wait a moment and try again.',
+            error: 'Rate limited'
+          });
+        }
+
+        throw predictionError;
+      }
 
       console.log('✅ AI prediction complete!');
 
-      if (!result?.data?.[0]) {
-        return res.status(500).json({ message: 'AI model did not return an image' });
+      if (!result?.data || result.data.length === 0) {
+        return res.status(500).json({ message: 'AI model did not return valid results' });
       }
 
       // Get the result image
       let resultImageUrl = null;
       const imageData = result.data[0];
 
-      // Handle different response formats
-      if (imageData?.url) {
-        resultImageUrl = imageData.url;
-      } else if (imageData?.path) {
-        resultImageUrl = imageData.path;
+      // Handle different response formats from Gradio
+      if (typeof imageData === 'object' && imageData !== null) {
+        if (imageData?.url) {
+          resultImageUrl = imageData.url;
+        } else if (imageData?.path) {
+          resultImageUrl = imageData.path;
+        } else if (imageData?.name) {
+          // Sometimes it's just a filename
+          resultImageUrl = `https://yisol-idm-vton.hf.space/file=${imageData.name}`;
+        }
       } else if (typeof imageData === 'string' && imageData.startsWith('http')) {
         resultImageUrl = imageData;
       }
 
-      console.log('🔄 Processing result image...');
+      console.log('Result image data:', imageData);
+      console.log('Extracted result URL:', resultImageUrl);
 
-      if (resultImageUrl) {
-        try {
-          // Try to fetch and upload the image
-          console.log('📤 Uploading to Cloudinary...');
-          const resultBlob = await fetchImageAsBlob(resultImageUrl);
-          const buffer = await resultBlob.arrayBuffer();
-          
-          const uploadResult = await uploadBufferToCloudinary(Buffer.from(buffer), 'tryon-result.png');
-          
-          console.log('✅ Successfully uploaded to Cloudinary:', uploadResult);
-          return res.status(200).json({ 
-            resultUrl: uploadResult,
-            message: 'Virtual try-on completed successfully!' 
-          });
-        } catch (uploadError) {
-          console.error('Cloudinary upload error:', uploadError);
-          
-          // Fallback: Return the Gradio URL with warning
-          console.log('⚠️ Returning temporary Gradio URL (may expire)');
-          return res.status(200).json({ 
-            resultUrl: resultImageUrl,
-            message: 'Try-on generated (temporary URL - valid for ~2 hours)',
-            warning: 'Image URL may expire. Download the image soon.' 
-          });
-        }
+      if (!resultImageUrl) {
+        return res.status(500).json({ 
+          message: 'Could not extract image from AI response',
+          debug: 'No valid URL found in response data'
+        });
       }
 
-      return res.status(500).json({ 
-        message: 'Could not process AI result image',
-        debug: 'No valid image URL in response' 
-      });
+      console.log('🔄 Processing result image...');
+
+      try {
+        // Try to fetch and upload the image to Cloudinary
+        console.log('📥 Fetching result image:', resultImageUrl);
+        
+        const resultRes = await fetch(resultImageUrl, { timeout: 30000 });
+        
+        if (!resultRes.ok) {
+          throw new Error(`Failed to fetch result image: ${resultRes.status}`);
+        }
+
+        const resultBuffer = await resultRes.arrayBuffer();
+        
+        console.log('📤 Uploading to Cloudinary...');
+        const uploadResult = await uploadBufferToCloudinary(Buffer.from(resultBuffer), 'tryon-result.png');
+        
+        console.log('✅ Successfully uploaded to Cloudinary:', uploadResult);
+        return res.status(200).json({ 
+          resultUrl: uploadResult,
+          message: 'Virtual try-on completed successfully!' 
+        });
+      } catch (uploadError) {
+        console.error('Image processing error:', uploadError);
+        
+        // Fallback: Return the Gradio URL with warning
+        console.log('⚠️ Fallback: Returning temporary image URL');
+        return res.status(200).json({ 
+          resultUrl: resultImageUrl,
+          message: 'Try-on generated (temporary URL)',
+          warning: 'Image URL may expire in 2 hours. Download soon.' 
+        });
+      }
 
     } catch (predictionError) {
       console.error('Prediction Error:', predictionError.message);
       
       // Check if it's a timeout or rate limit issue
-      if (predictionError.message.includes('timeout') || predictionError.message.includes('429')) {
+      if (predictionError.message?.includes('timeout') || predictionError.message?.includes('429')) {
         return res.status(503).json({ 
           message: 'AI service is busy. Please try again in a few moments.',
           error: 'Service temporarily unavailable' 

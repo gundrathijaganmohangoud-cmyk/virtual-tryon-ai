@@ -217,3 +217,195 @@
 }
 
 .auth-switch a:hover { text-decoration: underline; }
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .auth-left {
+    padding: 50px;
+  }
+
+  .auth-left-content h1 {
+    font-size: 2.2rem;
+  }
+
+  .auth-left-content > p {
+    font-size: 0.95rem;
+    max-width: 300px;
+  }
+
+  .auth-right {
+    padding: 50px 30px;
+  }
+
+  .auth-form-box {
+    max-width: 400px;
+  }
+
+  .auth-form-header h2 {
+    font-size: 1.8rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .auth-left {
+    display: none;
+  }
+
+  .auth-right {
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+
+  .auth-form-box {
+    max-width: 360px;
+    width: 100%;
+  }
+
+  .auth-form-header {
+    margin-bottom: 24px;
+  }
+
+  .auth-form-header h2 {
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+  }
+
+  .auth-form-header p {
+    font-size: 0.9rem;
+  }
+
+  .auth-form {
+    gap: 16px;
+  }
+
+  .auth-input-group label {
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+  }
+
+  .auth-input-icon {
+    left: 12px;
+    font-size: 0.95rem;
+  }
+
+  .auth-input-wrap input {
+    padding: 11px 12px 11px 38px;
+    font-size: 0.9rem;
+  }
+
+  .password-toggle {
+    right: 12px;
+    font-size: 0.95rem;
+  }
+
+  .auth-submit-btn {
+    padding: 13px;
+    font-size: 0.95rem;
+    margin-top: 2px;
+  }
+
+  .auth-divider {
+    margin: 18px 0;
+    font-size: 0.8rem;
+  }
+
+  .auth-switch {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .auth-left {
+    display: none;
+  }
+
+  .auth-right {
+    padding: 24px 16px;
+    min-height: 100vh;
+  }
+
+  .auth-form-box {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .auth-form-header {
+    margin-bottom: 20px;
+  }
+
+  .auth-form-header h2 {
+    font-size: 1.3rem;
+    margin-bottom: 2px;
+  }
+
+  .auth-form-header p {
+    font-size: 0.8rem;
+    color: #999;
+  }
+
+  .auth-form {
+    gap: 14px;
+  }
+
+  .auth-input-group {
+    margin-bottom: 2px;
+  }
+
+  .auth-input-group label {
+    font-size: 0.75rem;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+
+  .auth-input-icon {
+    left: 10px;
+    font-size: 0.9rem;
+  }
+
+  .auth-input-wrap {
+    margin-bottom: 2px;
+  }
+
+  .auth-input-wrap input {
+    padding: 10px 10px 10px 35px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+  }
+
+  .password-toggle {
+    right: 10px;
+    font-size: 0.9rem;
+  }
+
+  .auth-submit-btn {
+    padding: 12px;
+    font-size: 0.9rem;
+    margin-top: 2px;
+    border-radius: 8px;
+  }
+
+  .auth-divider {
+    margin: 14px 0;
+    font-size: 0.75rem;
+    gap: 10px;
+  }
+
+  .auth-switch {
+    font-size: 0.8rem;
+    margin-top: 4px;
+  }
+
+  .auth-switch a {
+    font-weight: 700;
+  }
+}

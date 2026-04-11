@@ -239,3 +239,327 @@
   margin-bottom: 8px;
   font-size: 0.95rem;
 }
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .payment-page {
+    padding: 24px 30px;
+  }
+
+  .payment-container {
+    gap: 30px;
+  }
+
+  .payment-methods {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .payment-summary {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .payment-page {
+    padding: 20px;
+  }
+
+  .payment-header {
+    margin-bottom: 30px;
+  }
+
+  .payment-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .payment-header p {
+    font-size: 0.9rem;
+  }
+
+  .payment-container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .payment-form h2,
+  .payment-summary h2 {
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+  }
+
+  .payment-methods {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .method-card {
+    padding: 12px;
+    font-size: 0.85rem;
+  }
+
+  .card-preview {
+    padding: 20px;
+  }
+
+  .card-number-preview {
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+
+  .form-row {
+    gap: 12px;
+  }
+
+  .cod-info {
+    padding: 16px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+  }
+
+  .pay-btn {
+    padding: 14px;
+    font-size: 1rem;
+    margin-top: 8px;
+  }
+
+  .payment-summary {
+    position: relative;
+    top: 0;
+    height: auto;
+  }
+
+  .ps-item {
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+
+  .ps-item img {
+    width: 50px;
+    height: 50px;
+  }
+
+  .ps-name {
+    font-size: 0.85rem;
+  }
+
+  .ps-meta {
+    font-size: 0.75rem;
+  }
+
+  .ps-price {
+    font-size: 0.85rem;
+  }
+
+  .ps-divider {
+    margin: 12px 0;
+  }
+
+  .ps-row {
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+  }
+
+  .ps-row.total {
+    font-size: 1.1rem;
+  }
+
+  .shipping-info {
+    padding-top: 12px;
+    margin-top: 16px;
+    font-size: 0.85rem;
+  }
+
+  .shipping-info h3 {
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+
+  .secure-text {
+    font-size: 0.75rem;
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .payment-page {
+    padding: 16px 12px;
+  }
+
+  .payment-header {
+    margin-bottom: 20px;
+  }
+
+  .payment-header h1 {
+    font-size: 1.4rem;
+  }
+
+  .payment-header p {
+    font-size: 0.85rem;
+  }
+
+  .payment-container {
+    gap: 16px;
+  }
+
+  .payment-form h2,
+  .payment-summary h2 {
+    font-size: 1rem;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+  }
+
+  .payment-methods {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .method-card {
+    padding: 12px;
+    font-size: 0.8rem;
+    gap: 8px;
+  }
+
+  .card-preview {
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card-preview-top {
+    margin-bottom: 12px;
+  }
+
+  .card-chip {
+    font-size: 1rem;
+  }
+
+  .card-brand {
+    font-size: 1rem;
+  }
+
+  .card-number-preview {
+    font-size: 1rem;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .card-preview-bottom {
+    font-size: 0.8rem;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    font-size: 0.75rem;
+    margin-bottom: 5px;
+  }
+
+  .form-group input {
+    padding: 10px 10px;
+    font-size: 0.9rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .cod-info {
+    padding: 12px;
+    margin-bottom: 14px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+
+  .pay-btn {
+    padding: 12px;
+    font-size: 0.95rem;
+    margin-top: 6px;
+  }
+
+  .processing {
+    gap: 10px;
+  }
+
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+  }
+
+  .ps-item {
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .ps-item img {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+  }
+
+  .ps-name {
+    font-size: 0.8rem;
+  }
+
+  .ps-meta {
+    font-size: 0.7rem;
+    margin-top: 1px;
+  }
+
+  .ps-price {
+    font-size: 0.8rem;
+  }
+
+  .ps-divider {
+    margin: 10px 0;
+  }
+
+  .ps-row {
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .ps-row.total {
+    font-size: 1rem;
+    margin-top: 4px;
+  }
+
+  .free {
+    font-size: 0.8rem;
+  }
+
+  .shipping-info {
+    padding-top: 10px;
+    margin-top: 12px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+
+  .shipping-info h3 {
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .secure-text {
+    font-size: 0.7rem;
+    margin-top: 8px;
+  }
+}

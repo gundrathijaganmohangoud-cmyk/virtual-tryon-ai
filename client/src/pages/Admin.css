@@ -222,3 +222,281 @@
   font-size: 1.2rem;
   color: #666;
 }
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .admin-page {
+    padding: 24px 30px;
+  }
+
+  .admin-header {
+    margin-bottom: 20px;
+  }
+
+  .admin-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .admin-form {
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .form-grid {
+    gap: 12px;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 10px 12px;
+  }
+
+  .table-img {
+    width: 45px;
+    height: 45px;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-page {
+    padding: 20px;
+  }
+
+  .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .admin-header h1 {
+    font-size: 1.4rem;
+  }
+
+  .add-btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    gap: 4px;
+  }
+
+  .admin-form {
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+  }
+
+  .admin-form h2 {
+    margin-bottom: 16px;
+    font-size: 1.1rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 9px 10px;
+    font-size: 0.95rem;
+  }
+
+  .submit-btn {
+    margin-top: 12px;
+    padding: 10px 24px;
+    font-size: 1rem;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  .stat-card h3 {
+    font-size: 1.8rem;
+    margin-bottom: 3px;
+  }
+
+  .stat-card p {
+    font-size: 0.8rem;
+  }
+
+  .admin-table-container {
+    border-radius: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-table {
+    min-width: 600px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 10px;
+    font-size: 0.85rem;
+  }
+
+  .table-img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .action-btns {
+    gap: 6px;
+  }
+
+  .edit-btn,
+  .delete-btn {
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+
+  .loading {
+    padding: 40px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-page {
+    padding: 16px 12px;
+  }
+
+  .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .admin-header h1 {
+    font-size: 1.2rem;
+  }
+
+  .add-btn {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    justify-content: center;
+  }
+
+  .admin-form {
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+  }
+
+  .admin-form h2 {
+    margin-bottom: 14px;
+    font-size: 1rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .form-group label {
+    font-size: 0.8rem;
+    margin-bottom: 3px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 8px 8px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+  }
+
+  .submit-btn {
+    margin-top: 10px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    padding: 14px;
+    border-radius: 6px;
+  }
+
+  .stat-card h3 {
+    font-size: 1.6rem;
+    margin-bottom: 2px;
+  }
+
+  .stat-card p {
+    font-size: 0.75rem;
+    color: #888;
+  }
+
+  .admin-table-container {
+    border-radius: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .admin-table {
+    min-width: 500px;
+    font-size: 0.8rem;
+  }
+
+  .admin-table thead {
+    font-size: 0.75rem;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 8px;
+    font-size: 0.75rem;
+  }
+
+  .table-img {
+    width: 35px;
+    height: 35px;
+  }
+
+  .action-btns {
+    gap: 4px;
+    flex-direction: column;
+  }
+
+  .edit-btn,
+  .delete-btn {
+    padding: 6px;
+    font-size: 0.7rem;
+    border-radius: 4px;
+  }
+
+  .loading {
+    padding: 30px 20px;
+    font-size: 0.95rem;
+  }
+}

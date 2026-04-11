@@ -95,3 +95,89 @@ img {
   color: var(--text-light);
   font-size: 0.95rem;
 }
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .container {
+    padding: 0 20px;
+  }
+
+  body {
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --radius-lg: 12px;
+    --shadow-md: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 4px 24px rgba(0,0,0,0.12);
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+
+  body {
+    line-height: 1.5;
+    font-size: 14px;
+  }
+
+  .page-loading {
+    min-height: 50vh;
+    gap: 12px;
+    font-size: 0.9rem;
+  }
+
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border-width: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --radius-md: 6px;
+    --radius-sm: 3px;
+    --transition: all 0.15s ease;
+  }
+
+  .container {
+    padding: 0 12px;
+  }
+
+  body {
+    line-height: 1.4;
+    font-size: 13px;
+  }
+
+  * {
+    scroll-behavior: smooth;
+  }
+
+  button {
+    min-height: 44px;
+  }
+
+  input, textarea, select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .page-loading {
+    min-height: 40vh;
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border-width: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+}

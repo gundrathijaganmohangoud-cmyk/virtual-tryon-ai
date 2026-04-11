@@ -323,3 +323,221 @@
   margin-left: auto;
   font-size: 0.85rem;
 }
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .navbar {
+    padding: 10px 24px;
+    gap: 16px;
+  }
+
+  .navbar-search {
+    display: none;
+  }
+
+  .navbar-logo {
+    gap: 8px;
+  }
+
+  .logo-icon {
+    font-size: 1.5rem;
+  }
+
+  .logo-text {
+    font-size: 1.2rem;
+  }
+
+  .navbar-categories {
+    padding: 0 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar-top {
+    font-size: 0.7rem;
+    padding: 5px 0;
+  }
+
+  .navbar-top-inner {
+    gap: 12px;
+  }
+
+  .navbar {
+    padding: 10px 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .navbar-logo {
+    gap: 6px;
+  }
+
+  .logo-icon {
+    font-size: 1.4rem;
+  }
+
+  .logo-text {
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+  }
+
+  .logo-sub {
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+  }
+
+  .navbar-search {
+    display: none;
+    order: 5;
+    width: calc(100% - 24px);
+    margin: 8px 0 0 0;
+  }
+
+  .navbar-actions {
+    gap: 2px;
+  }
+
+  .nav-action {
+    padding: 4px 10px;
+    gap: 2px;
+  }
+
+  .action-icon {
+    font-size: 1rem;
+  }
+
+  .nav-action span {
+    font-size: 0.65rem;
+  }
+
+  .user-dropdown {
+    width: 240px;
+  }
+
+  .navbar-categories {
+    padding: 0 16px;
+  }
+
+  .category-link {
+    padding: 10px 16px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-top {
+    display: none;
+  }
+
+  .navbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .navbar-logo {
+    gap: 4px;
+  }
+
+  .logo-icon {
+    font-size: 1.2rem;
+  }
+
+  .logo-text {
+    font-size: 1rem;
+    letter-spacing: 0.2px;
+  }
+
+  .logo-sub {
+    display: none;
+  }
+
+  .navbar-search {
+    display: none;
+  }
+
+  .navbar-actions {
+    gap: 0;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .nav-action {
+    padding: 3px 8px;
+    gap: 1px;
+  }
+
+  .action-icon {
+    font-size: 0.9rem;
+  }
+
+  .nav-action span {
+    font-size: 0.6rem;
+    display: none;
+  }
+
+  .cart-badge {
+    width: 16px;
+    height: 16px;
+    font-size: 0.6rem;
+    top: -4px;
+    right: -6px;
+  }
+
+  .user-dropdown {
+    width: 200px;
+    right: -60px;
+  }
+
+  .navbar-categories {
+    padding: 0 12px;
+    border-bottom: none;
+  }
+
+  .categories-inner {
+    gap: 0 4px;
+  }
+
+  .category-link {
+    padding: 8px 12px;
+    font-size: 0.7rem;
+  }
+
+  .tryon-link {
+    margin-left: 0;
+    display: none;
+  }
+
+  .dropdown-auth {
+    padding: 16px;
+  }
+
+  .dropdown-auth p {
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+
+  .dropdown-user-info {
+    gap: 8px;
+    padding: 0 16px 12px;
+  }
+
+  .dropdown-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 0.95rem;
+  }
+
+  .dropdown-name {
+    font-size: 0.9rem;
+  }
+
+  .dropdown-email {
+    font-size: 0.75rem;
+  }
+
+  .dropdown-item {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    gap: 8px;
+  }
+}

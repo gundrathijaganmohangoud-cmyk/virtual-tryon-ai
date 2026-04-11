@@ -161,3 +161,203 @@
   color: #28a745;
   font-weight: bold;
 }
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .checkout-page {
+    padding: 24px 30px;
+  }
+
+  .checkout-container {
+    gap: 30px;
+  }
+
+  .checkout-summary {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .checkout-page {
+    padding: 20px;
+  }
+
+  .checkout-header {
+    margin-bottom: 30px;
+  }
+
+  .checkout-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .checkout-header p {
+    font-size: 0.9rem;
+  }
+
+  .checkout-container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .checkout-form h2,
+  .checkout-summary h2 {
+    font-size: 1.1rem;
+    margin-bottom: 18px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+
+  .form-row {
+    gap: 12px;
+  }
+
+  .proceed-btn {
+    padding: 14px;
+    font-size: 1rem;
+    margin-top: 8px;
+  }
+
+  .checkout-summary {
+    position: relative;
+    top: 0;
+    height: auto;
+  }
+
+  .summary-item img {
+    width: 50px;
+    height: 50px;
+  }
+
+  .summary-item-name {
+    font-size: 0.85rem;
+  }
+
+  .summary-item-meta {
+    font-size: 0.75rem;
+  }
+
+  .summary-item-price {
+    font-size: 0.85rem;
+  }
+
+  .summary-row {
+    font-size: 0.9rem;
+  }
+
+  .summary-row.total {
+    font-size: 1.1rem;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkout-page {
+    padding: 16px 12px;
+  }
+
+  .checkout-header {
+    margin-bottom: 20px;
+  }
+
+  .checkout-header h1 {
+    font-size: 1.4rem;
+  }
+
+  .checkout-header p {
+    font-size: 0.85rem;
+  }
+
+  .checkout-container {
+    gap: 16px;
+  }
+
+  .checkout-form h2,
+  .checkout-summary h2 {
+    font-size: 1rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    padding: 10px 10px;
+    font-size: 0.9rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .proceed-btn {
+    padding: 12px;
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+
+  .summary-items {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .summary-item {
+    gap: 10px;
+  }
+
+  .summary-item img {
+    width: 45px;
+    height: 45px;
+  }
+
+  .summary-item-name {
+    font-size: 0.8rem;
+  }
+
+  .summary-item-meta {
+    font-size: 0.7rem;
+  }
+
+  .summary-item-price {
+    font-size: 0.8rem;
+  }
+
+  .summary-divider {
+    margin: 12px 0;
+  }
+
+  .summary-row {
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+  }
+
+  .summary-row.total {
+    font-size: 1rem;
+    margin-top: 4px;
+  }
+
+  .free {
+    font-size: 0.8rem;
+  }
+}

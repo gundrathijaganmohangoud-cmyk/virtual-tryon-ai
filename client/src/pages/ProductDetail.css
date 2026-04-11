@@ -442,3 +442,383 @@
   background: var(--bg-light);
   border-radius: var(--radius-sm);
 }
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .product-detail-page {
+    padding: 20px 30px 40px;
+  }
+
+  .product-detail-grid {
+    gap: 40px;
+  }
+
+  .product-image-section {
+    top: 100px;
+  }
+
+  .delivery-info {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .product-detail-page {
+    padding: 16px 20px 30px;
+  }
+
+  .breadcrumb {
+    margin-bottom: 16px;
+    font-size: 0.75rem;
+  }
+
+  .product-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .product-image-section {
+    position: static;
+  }
+
+  .product-main-image-wrap {
+    aspect-ratio: 3/4;
+  }
+
+  .tryon-cta {
+    margin-top: 10px;
+    padding: 12px 16px;
+  }
+
+  .tryon-cta span:first-child {
+    font-size: 1.3rem;
+  }
+
+  .tryon-cta p {
+    font-size: 0.8rem;
+  }
+
+  .tryon-cta span:last-child {
+    font-size: 1rem;
+  }
+
+  .product-detail-brand {
+    font-size: 0.7rem;
+  }
+
+  .product-detail-name {
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+  }
+
+  .product-rating-row {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .rating-badge {
+    padding: 3px 8px;
+    font-size: 0.75rem;
+  }
+
+  .rating-count {
+    font-size: 0.75rem;
+  }
+
+  .rating-sold {
+    font-size: 0.7rem;
+  }
+
+  .product-price-section {
+    gap: 10px;
+  }
+
+  .detail-price-current {
+    font-size: 1.5rem;
+  }
+
+  .detail-price-original {
+    font-size: 0.95rem;
+  }
+
+  .detail-price-discount {
+    font-size: 0.9rem;
+  }
+
+  .price-tax {
+    font-size: 0.7rem;
+    margin-bottom: 16px;
+  }
+
+  .size-option {
+    width: 42px;
+    height: 42px;
+    font-size: 0.75rem;
+  }
+
+  .color-option {
+    padding: 5px 12px;
+    font-size: 0.75rem;
+  }
+
+  .detail-actions {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .add-cart-btn,
+  .buy-now-btn {
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+
+  .tryon-btn-detail {
+    padding: 12px;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+
+  .delivery-info {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .delivery-item p {
+    font-size: 0.75rem;
+  }
+
+  .delivery-item span {
+    font-size: 0.7rem;
+  }
+
+  .tabs-header {
+    margin-bottom: 12px;
+  }
+
+  .tab-btn {
+    padding: 10px 16px;
+    font-size: 0.8rem;
+  }
+
+  .tab-content {
+    font-size: 0.85rem;
+  }
+
+  .tab-content ul li {
+    padding: 6px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-detail-page {
+    padding: 12px 12px 24px;
+  }
+
+  .breadcrumb {
+    margin-bottom: 12px;
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+
+  .product-detail-grid {
+    gap: 16px;
+  }
+
+  .wishlist-btn, .share-btn {
+    width: 34px;
+    height: 34px;
+    top: 8px;
+    font-size: 0.9rem;
+  }
+
+  .wishlist-btn {
+    right: 8px;
+  }
+
+  .share-btn {
+    right: 48px;
+  }
+
+  .discount-tag {
+    top: 8px;
+    left: 8px;
+    font-size: 0.7rem;
+    padding: 3px 8px;
+  }
+
+  .tryon-cta {
+    margin-top: 8px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .tryon-cta span:first-child {
+    font-size: 1.2rem;
+  }
+
+  .tryon-cta p {
+    font-size: 0.75rem;
+  }
+
+  .tryon-cta span:last-child {
+    font-size: 0.9rem;
+    margin-left: 6px;
+  }
+
+  .tryon-cta div span {
+    font-size: 0.7rem;
+  }
+
+  .product-detail-brand {
+    font-size: 0.65rem;
+    margin-bottom: 6px;
+  }
+
+  .product-detail-name {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+
+  .product-rating-row {
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .rating-badge {
+    padding: 2px 6px;
+    font-size: 0.7rem;
+  }
+
+  .rating-count {
+    font-size: 0.7rem;
+  }
+
+  .rating-divider {
+    display: none;
+  }
+
+  .rating-sold {
+    font-size: 0.65rem;
+  }
+
+  .product-price-section {
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+
+  .detail-price-current {
+    font-size: 1.3rem;
+  }
+
+  .detail-price-original {
+    font-size: 0.85rem;
+  }
+
+  .detail-price-discount {
+    font-size: 0.8rem;
+  }
+
+  .price-tax {
+    font-size: 0.65rem;
+    margin-bottom: 12px;
+  }
+
+  .option-section {
+    margin-bottom: 14px;
+  }
+
+  .option-header {
+    margin-bottom: 8px;
+  }
+
+  .option-title {
+    font-size: 0.75rem;
+  }
+
+  .size-guide-btn {
+    font-size: 0.7rem;
+  }
+
+  .size-options {
+    gap: 8px;
+  }
+
+  .size-option {
+    width: 36px;
+    height: 36px;
+    font-size: 0.7rem;
+  }
+
+  .color-option {
+    padding: 4px 10px;
+    font-size: 0.7rem;
+  }
+
+  .stock-status {
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+
+  .detail-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .add-cart-btn,
+  .buy-now-btn {
+    padding: 12px;
+    font-size: 0.85rem;
+  }
+
+  .tryon-btn-detail {
+    padding: 12px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+  }
+
+  .delivery-info {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+
+  .delivery-icon {
+    font-size: 0.9rem;
+  }
+
+  .delivery-item p {
+    font-size: 0.7rem;
+    margin-bottom: 1px;
+  }
+
+  .delivery-item span {
+    font-size: 0.65rem;
+  }
+
+  .tabs-header {
+    margin-bottom: 10px;
+  }
+
+  .tab-btn {
+    padding: 10px 12px;
+    font-size: 0.75rem;
+  }
+
+  .tab-content {
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+
+  .tab-content ul li {
+    padding: 5px 0;
+  }
+
+  .reviews-placeholder p {
+    padding: 10px;
+  }
+}

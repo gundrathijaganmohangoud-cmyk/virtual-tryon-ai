@@ -512,3 +512,550 @@
   color: rgba(255,255,255,0.4);
   font-size: 0.82rem;
 }
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 40px 50px;
+    min-height: auto;
+    gap: 30px;
+  }
+
+  .hero-title {
+    font-size: 3rem;
+  }
+
+  .hero-visual {
+    height: 300px;
+  }
+
+  .hero-image-placeholder {
+    width: 240px;
+    height: 280px;
+  }
+
+  .section-header {
+    padding: 0 30px;
+  }
+
+  .categories-grid {
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0 30px;
+    gap: 12px;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0 30px;
+    gap: 16px;
+  }
+
+  .tryon-banner {
+    margin: 30px;
+    padding: 40px 50px;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .tryon-banner h2 {
+    font-size: 1.8rem;
+  }
+
+  .tryon-banner-icons {
+    font-size: 3rem;
+    justify-content: center;
+  }
+
+  .features-section {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .feature-card {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+  }
+
+  .feature-card:nth-child(2n) { border-right: 1px solid var(--border); }
+  .feature-card:nth-child(2n-1) { border-right: 1px solid var(--border); }
+  .feature-card:nth-last-child(-n+2) { border-bottom: none; }
+
+  .home-footer {
+    padding: 40px 30px 20px;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+    margin-bottom: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 30px 24px;
+    gap: 20px;
+  }
+
+  .hero-tag {
+    padding: 3px 12px;
+    font-size: 0.7rem;
+  }
+
+  .hero-title {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+  }
+
+  .hero-desc {
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+
+  .hero-btns {
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .hero-btn-primary,
+  .hero-btn-secondary {
+    padding: 10px 20px;
+    font-size: 0.85rem;
+  }
+
+  .hero-stats {
+    gap: 12px;
+  }
+
+  .hero-stat strong {
+    font-size: 1.1rem;
+  }
+
+  .hero-stat {
+    font-size: 0.7rem;
+  }
+
+  .hero-visual {
+    height: 250px;
+  }
+
+  .hero-image-placeholder {
+    width: 180px;
+    height: 220px;
+  }
+
+  .hero-image-placeholder span {
+    font-size: 3rem;
+  }
+
+  .section-header {
+    padding: 0 20px;
+    margin-bottom: 18px;
+  }
+
+  .section-header h2 {
+    font-size: 1.3rem;
+  }
+
+  .categories-grid {
+    grid-template-columns: repeat(4, 1fr);
+    padding: 0 20px;
+    gap: 8px;
+  }
+
+  .category-card {
+    padding: 16px 12px;
+    gap: 6px;
+  }
+
+  .category-emoji {
+    font-size: 1.6rem;
+  }
+
+  .category-name {
+    font-size: 0.75rem;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0 20px;
+    gap: 12px;
+  }
+
+  .product-card-info {
+    padding: 10px;
+  }
+
+  .product-card-brand {
+    font-size: 0.7rem;
+  }
+
+  .product-card-name {
+    font-size: 0.8rem;
+  }
+
+  .price-current {
+    font-size: 0.85rem;
+  }
+
+  .tryon-banner {
+    margin: 20px;
+    padding: 30px 20px;
+  }
+
+  .tryon-banner-tag {
+    padding: 3px 10px;
+    font-size: 0.7rem;
+  }
+
+  .tryon-banner h2 {
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+  }
+
+  .tryon-banner p {
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+
+  .tryon-banner-btn {
+    padding: 10px 20px;
+    font-size: 0.85rem;
+  }
+
+  .tryon-banner-icons {
+    font-size: 2.5rem;
+    gap: 12px;
+  }
+
+  .features-section {
+    grid-template-columns: 1fr 1fr;
+    margin: 20px 0;
+  }
+
+  .feature-card {
+    padding: 16px 12px;
+  }
+
+  .feature-icon {
+    font-size: 1.4rem;
+  }
+
+  .feature-title {
+    font-size: 0.8rem;
+  }
+
+  .feature-desc {
+    font-size: 0.7rem;
+  }
+
+  .home-footer {
+    padding: 30px 20px 15px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .footer-brand p {
+    max-width: none;
+  }
+
+  .footer-links h4 {
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+
+  .footer-links a {
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+
+  .footer-bottom {
+    font-size: 0.75rem;
+    padding-top: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding: 20px 12px;
+    gap: 16px;
+  }
+
+  .hero-tag {
+    padding: 2px 8px;
+    font-size: 0.65rem;
+    margin-bottom: 12px;
+  }
+
+  .hero-title {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+  }
+
+  .hero-highlight::after {
+    display: none;
+  }
+
+  .hero-desc {
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    max-width: 100%;
+  }
+
+  .hero-btns {
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .hero-btn-primary,
+  .hero-btn-secondary {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+  }
+
+  .hero-stats {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .hero-stat-divider {
+    display: none;
+  }
+
+  .hero-stat strong {
+    font-size: 1rem;
+  }
+
+  .hero-stat {
+    font-size: 0.65rem;
+  }
+
+  .hero-visual {
+    height: 200px;
+  }
+
+  .hero-image-placeholder {
+    width: 150px;
+    height: 180px;
+  }
+
+  .hero-image-placeholder span {
+    font-size: 2.5rem;
+  }
+
+  .hero-image-placeholder p {
+    font-size: 0.85rem;
+  }
+
+  .hero-badge {
+    font-size: 0.7rem;
+    padding: 6px 12px;
+  }
+
+  .section-header {
+    padding: 0 12px;
+    margin-bottom: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .section-header h2 {
+    font-size: 1.1rem;
+  }
+
+  .section-header a {
+    font-size: 0.75rem;
+  }
+
+  .categories-section {
+    padding: 30px 0 24px;
+  }
+
+  .categories-grid {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0 12px;
+    gap: 6px;
+  }
+
+  .category-card {
+    padding: 12px 8px;
+    gap: 4px;
+  }
+
+  .category-emoji {
+    font-size: 1.4rem;
+  }
+
+  .category-name {
+    font-size: 0.65rem;
+  }
+
+  .featured-section {
+    padding: 24px 0;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .product-card {
+    border: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .product-card:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .product-card-img {
+    aspect-ratio: 3/4;
+  }
+
+  .product-card-info {
+    padding: 8px;
+  }
+
+  .product-card-brand {
+    font-size: 0.65rem;
+    margin-bottom: 2px;
+  }
+
+  .product-card-name {
+    font-size: 0.75rem;
+    margin-bottom: 6px;
+  }
+
+  .product-card-price {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .price-current {
+    font-size: 0.8rem;
+  }
+
+  .price-original {
+    font-size: 0.7rem;
+  }
+
+  .price-discount {
+    font-size: 0.65rem;
+  }
+
+  .product-card-rating {
+    font-size: 0.7rem;
+  }
+
+  .tryon-banner {
+    margin: 12px;
+    padding: 20px 14px;
+    border-radius: 8px;
+  }
+
+  .tryon-banner::before {
+    display: none;
+  }
+
+  .tryon-banner-tag {
+    padding: 2px 6px;
+    font-size: 0.6rem;
+    margin-bottom: 6px;
+  }
+
+  .tryon-banner h2 {
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+  }
+
+  .tryon-banner p {
+    font-size: 0.8rem;
+    max-width: none;
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+
+  .tryon-banner-btn {
+    padding: 10px 20px;
+    font-size: 0.8rem;
+  }
+
+  .tryon-banner-icons {
+    font-size: 2rem;
+    gap: 10px;
+  }
+
+  .features-section {
+    grid-template-columns: 1fr;
+    margin: 16px 0;
+  }
+
+  .feature-card {
+    padding: 12px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .feature-card:last-child {
+    border-bottom: none;
+  }
+
+  .feature-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .feature-title {
+    font-size: 0.75rem;
+  }
+
+  .feature-desc {
+    font-size: 0.65rem;
+  }
+
+  .home-footer {
+    padding: 20px 12px 10px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .footer-brand h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+
+  .footer-brand p {
+    font-size: 0.75rem;
+    max-width: none;
+  }
+
+  .footer-links h4 {
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+  }
+
+  .footer-links a {
+    font-size: 0.75rem;
+    margin-bottom: 6px;
+  }
+
+  .footer-bottom {
+    font-size: 0.7rem;
+    padding-top: 12px;
+  }
+}

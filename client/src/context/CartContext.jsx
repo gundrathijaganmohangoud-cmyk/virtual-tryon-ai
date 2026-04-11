@@ -24,9 +24,12 @@ export const CartProvider = ({ children }) => {
     try {
       const res = await API.get('/api/cart');
       setCart(res.data);
-      setCartCount(res.data.items.reduce((sum, item) => sum + item.quantity, 0));
+      const itemCount = res.data?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+      setCartCount(itemCount);
     } catch (err) {
-      console.error('Error fetching cart:', err);
+      console.error('Error fetching cart:', err.response?.status, err.message);
+      setCart(null);
+      setCartCount(0);
     }
   };
 
@@ -34,10 +37,11 @@ export const CartProvider = ({ children }) => {
     try {
       const res = await API.post('/api/cart/add', { productId, quantity, size, color });
       setCart(res.data);
-      setCartCount(res.data.items.reduce((sum, item) => sum + item.quantity, 0));
+      const itemCount = res.data?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+      setCartCount(itemCount);
       return true;
     } catch (err) {
-      console.error('Error adding to cart:', err);
+      console.error('Error adding to cart:', err.response?.status, err.message);
       return false;
     }
   };
@@ -46,9 +50,10 @@ export const CartProvider = ({ children }) => {
     try {
       const res = await API.put('/api/cart/update', { itemId, quantity });
       setCart(res.data);
-      setCartCount(res.data.items.reduce((sum, item) => sum + item.quantity, 0));
+      const itemCount = res.data?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+      setCartCount(itemCount);
     } catch (err) {
-      console.error('Error updating cart:', err);
+      console.error('Error updating cart:', err.response?.status, err.message);
     }
   };
 
@@ -56,9 +61,10 @@ export const CartProvider = ({ children }) => {
     try {
       const res = await API.delete(`/api/cart/remove/${itemId}`);
       setCart(res.data);
-      setCartCount(res.data.items.reduce((sum, item) => sum + item.quantity, 0));
+      const itemCount = res.data?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+      setCartCount(itemCount);
     } catch (err) {
-      console.error('Error removing item:', err);
+      console.error('Error removing item:', err.response?.status, err.message);
     }
   };
 
@@ -68,7 +74,7 @@ export const CartProvider = ({ children }) => {
       setCart({ items: [] });
       setCartCount(0);
     } catch (err) {
-      console.error('Error clearing cart:', err);
+      console.error('Error clearing cart:', err.response?.status, err.message);
     }
   };
 

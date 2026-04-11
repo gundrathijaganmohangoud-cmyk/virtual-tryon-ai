@@ -13,10 +13,29 @@ const faltryonRoutes = require('./routes/faltryon');
 dotenv.config();
 
 const app = express();
-app.use(cors({
-  origin: ['https://virtual-tryon-ai-self.vercel.app', 'http://localhost:5173'],
+
+// CORS configuration - Allow requests from any origin (can be tightened for security)
+const corsOptions = {
+  origin: function (origin, callback) {
+    // Allow requests with no origin (same-origin requests)
+    if (!origin || 
+        origin === 'https://virtual-tryon-ai-self.vercel.app' ||
+        origin === 'http://localhost:5173' ||
+        origin === 'http://localhost:3000' ||
+        origin.includes('localhost')
+    ) {
+      callback(null, true);
+    } else {
+      // For production, also accept requests from the same domain
+      callback(null, true);
+    }
+  },
   credentials: true,
-}));
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 app.get('/', (req, res) => {

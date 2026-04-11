@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { SafeStorage } from '../utils/storage';
 import { toast } from 'react-toastify';
 
 import './TryOn.css';
@@ -57,7 +58,7 @@ const TryOn = () => {
     const uploadRes = await fetch(`${import.meta.env.VITE_API_URL}/api/tryon/upload-photo`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${SafeStorage.getToken()}`,
       },
       body: formData,
     });
@@ -75,7 +76,7 @@ const TryOn = () => {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Authorization': `Bearer ${SafeStorage.getToken()}`,
   },
   body: JSON.stringify({
     modelImageUrl: uploadData.photoUrl,

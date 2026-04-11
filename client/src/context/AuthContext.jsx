@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { SafeStorage } from '../utils/storage';
 
 const AuthContext = createContext();
 
@@ -10,8 +11,8 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
+    const savedToken = SafeStorage.getToken();
+    const savedUser = SafeStorage.getItem('user');
     if (savedToken && savedUser) {
       setToken(savedToken);
       setUser(JSON.parse(savedUser));
@@ -22,15 +23,15 @@ export const AuthProvider = ({ children }) => {
   const login = (userData, tokenData) => {
     setUser(userData);
     setToken(tokenData);
-    localStorage.setItem('token', tokenData);
-    localStorage.setItem('user', JSON.stringify(userData));
+    SafeStorage.setToken(tokenData);
+    SafeStorage.setItem('user', JSON.stringify(userData));
   };
 
   const logout = () => {
     setUser(null);
     setToken(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    SafeStorage.removeToken();
+    SafeStorage.removeItem('user');
   };
 
   return (

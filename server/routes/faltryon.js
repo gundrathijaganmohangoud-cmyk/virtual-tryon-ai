@@ -138,7 +138,7 @@ router.post('/generate', protect, async (req, res) => {
         // Use direct HTTP API instead of Gradio client to avoid config resolution issues
         const spaceUrl = 'https://yisol-idm-vton.hf.space/api/predict';
         
-        console.log('🔌 Calling Gradio API directly...');
+        console.log('🔌 Attempting to call Gradio API...');
         
         // Convert blobs to base64 for API call
         const modelBase64 = Buffer.from(await modelBlob.arrayBuffer()).toString('base64');
@@ -170,12 +170,22 @@ router.post('/generate', protect, async (req, res) => {
         
         if (!predictionRes.ok) {
           const errorText = await predictionRes.text();
-          console.error(`❌ API Error ${predictionRes.status}:`, errorText);
+          console.error(`❌ Gradio API Error ${predictionRes.status}:`, errorText);
           
+          // More helpful error messages
           if (predictionRes.status === 401) {
             return res.status(503).json({
-              message: 'Authentication failed. Check HF_TOKEN validity.',
-              error: 'Unauthorized'
+              message: 'Authentication failed with HuggingFace.',
+              error: 'Invalid or expired HF_TOKEN',
+              troubleshooting: 'Verify HF_TOKEN is valid at https://huggingface.co/settings/tokens'
+            });
+          }
+          
+          if (predictionRes.status === 503) {
+            return res.status(503).json({
+              message: 'Hugging Face space is currently unavailable or offline.',
+              error: 'HF Space Error: ' + errorText.slice(0, 200),
+              troubleshooting: 'Check space status at https://huggingface.co/spaces/yisol/IDM-VTON'
             });
           }
           
@@ -195,15 +205,24 @@ router.post('/generate', protect, async (req, res) => {
         // Check specific error types
         if (predictionError.message?.includes('timeout') || predictionError.message?.includes('ECONNREFUSED')) {
           return res.status(503).json({ 
-            message: 'AI processing timeout. Please try with a smaller image or try again later.',
-            error: 'Service timeout'
+            message: 'AI processing timeout. The Hugging Face service may be experiencing high load.',
+            error: 'Service timeout',
+            troubleshooting: 'Try again in a few moments'
           });
         }
         
         if (predictionError.message?.includes('429') || predictionError.message?.includes('rate limit')) {
           return res.status(429).json({ 
-            message: 'Too many requests. Please wait a moment and try again.',
+            message: 'Too many requests to the AI service. Please wait.',
             error: 'Rate limited'
+          });
+        }
+
+        if (predictionError.message?.includes('space is in error')) {
+          return res.status(503).json({
+            message: 'The AI model space is offline or experiencing issues.',
+            error: 'HuggingFace space error',
+            troubleshooting: 'Check https://huggingface.co/spaces/yisol/IDM-VTON'
           });
         }
 

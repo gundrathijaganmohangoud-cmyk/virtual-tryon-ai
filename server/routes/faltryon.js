@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const protect = require('../middleware/authMiddleware');
 const cloudinary = require('cloudinary').v2;
-const Jimp = require('jimp');
 require('dotenv').config();
 
 cloudinary.config({
@@ -26,23 +25,30 @@ router.get('/health', async (req, res) => {
     
     if (checks.hf_token_set && checks.hf_token_format) {
       try {
-        const { Client } = await import('@gradio/client');
-        console.log('Attempting Gradio space connection for health check...');
+        // Test HF token by calling the space
+        console.log('Testing Gradio space accessibility...');
         
-        const testClient = await Client.connect('yisol/IDM-VTON', {
-          hf_token: process.env.HF_TOKEN,
+        const testRes = await fetch('https://yisol-idm-vton.hf.space/api/predict', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${process.env.HF_TOKEN}`,
+          },
+          body: JSON.stringify({ data: [] }),
+          timeout: 10000,
         });
         
-        checks.gradio_connected = true;
-        console.log('✅ Gradio space is accessible');
+        checks.gradio_accessible = testRes.status < 500;
+        checks.gradio_status = testRes.status;
+        console.log(`✅ Gradio space responded with status ${testRes.status}`);
       } catch (err) {
-        checks.gradio_connected = false;
+        checks.gradio_accessible = false;
         checks.gradio_error = err.message;
-        console.error('❌ Gradio connection failed:', err.message);
+        console.error('❌ Gradio connection test failed:', err.message);
       }
     }
     
-    const allHealthy = checks.hf_token_set && checks.hf_token_format && checks.cloudinary_configured;
+    const allHealthy = checks.hf_token_set && checks.hf_token_format && checks.cloudinary_configured && checks.gradio_accessible;
     
     res.status(allHealthy ? 200 : 503).json({
       status: allHealthy ? 'healthy' : 'degraded',
@@ -54,22 +60,6 @@ router.get('/health', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
-
-const fetchImageAsBlob = async (url) => {
-  try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch image: ${response.status}`);
-    }
-    const arrayBuffer = await response.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const mimeType = response.headers.get('content-type') || 'image/jpeg';
-    return new Blob([buffer], { type: mimeType });
-  } catch (error) {
-    console.error('Error fetching image:', error);
-    throw error;
-  }
-};
 
 const uploadBufferToCloudinary = async (buffer, fileName) => {
   return new Promise((resolve, reject) => {
@@ -145,80 +135,66 @@ router.post('/generate', protect, async (req, res) => {
       }
       console.log('✅ HF_TOKEN is set');
 
-      let client;
-      const maxRetries = 3;
-      let lastError;
-      
-      for (let attempt = 1; attempt <= maxRetries; attempt++) {
-        try {
-          console.log(`🔄 Attempt ${attempt}/${maxRetries}: Connecting to yisol/IDM-VTON...`);
-          
-          client = await Client.connect('yisol/IDM-VTON', {
-            hf_token: process.env.HF_TOKEN,
-            headers: {
-              'User-Agent': 'VirtualTryOnAI/1.0',
-            },
-          });
-          
-          console.log('✅ Successfully connected to Hugging Face space');
-          break;
-        } catch (connectionError) {
-          lastError = connectionError;
-          console.error(`❌ Connection attempt ${attempt} failed:`, connectionError.message);
-          
-          if (attempt < maxRetries) {
-            const waitTime = Math.pow(2, attempt) * 1000; // Exponential backoff
-            console.log(`⏳ Waiting ${waitTime}ms before retry...`);
-            await new Promise(resolve => setTimeout(resolve, waitTime));
-          }
-        }
-      }
-      
-      if (!client) {
-        console.error('❌ Failed to connect after all retries:', lastError?.message);
-        console.error('Common issues:');
-        console.error('1. HF_TOKEN is invalid or expired');
-        console.error('2. Gradio space "yisol/IDM-VTON" is offline or private');
-        console.error('3. Network connectivity issue from Render to HuggingFace');
-        console.error('4. HuggingFace quota exceeded');
-        
-        return res.status(503).json({ 
-          message: 'AI service temporarily unavailable. Gradio space connection failed.',
-          error: lastError?.message,
-          troubleshooting: 'Verify HF_TOKEN is valid and the yisol/IDM-VTON space is accessible'
-        });
-      }
-
-      console.log('✅ Connected to AI model! Running prediction...');
+      console.log('✅ Images fetched! Connecting to AI model via direct API...');
 
       let result;
       try {
-        console.log('Preparing inputs for prediction...');
-        console.log('Model image type:', modelBlob.constructor.name);
-        console.log('Garment image type:', garmentBlob.constructor.name);
+        // Use direct HTTP API instead of Gradio client to avoid config resolution issues
+        const spaceUrl = 'https://yisol-idm-vton.hf.space/api/predict';
         
-        const predictionData = [
-          modelBlob,
-          garmentBlob,
-          'upper body clothing',
-          true,
-          false,
-          30,
-          42,
-        ];
+        console.log('🔌 Calling Gradio API directly...');
         
-        console.log('Sending prediction request...');
-        result = await client.predict('/tryon', predictionData);
+        // Convert blobs to base64 for API call
+        const modelBase64 = Buffer.from(await modelBlob.arrayBuffer()).toString('base64');
+        const garmentBase64 = Buffer.from(await garmentBlob.arrayBuffer()).toString('base64');
+        
+        const payload = {
+          data: [
+            `data:image/jpeg;base64,${modelBase64}`,
+            `data:image/jpeg;base64,${garmentBase64}`,
+            'upper body clothing',
+            true,
+            false,
+            30,
+            42,
+          ]
+        };
+        
+        console.log('📤 Sending prediction request to Gradio space...');
+        
+        const predictionRes = await fetch(spaceUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${process.env.HF_TOKEN}`,
+          },
+          body: JSON.stringify(payload),
+          timeout: 120000, // 2 minutes for AI processing
+        });
+        
+        if (!predictionRes.ok) {
+          const errorText = await predictionRes.text();
+          console.error(`❌ API Error ${predictionRes.status}:`, errorText);
+          
+          if (predictionRes.status === 401) {
+            return res.status(503).json({
+              message: 'Authentication failed. Check HF_TOKEN validity.',
+              error: 'Unauthorized'
+            });
+          }
+          
+          throw new Error(`Gradio API returned ${predictionRes.status}: ${errorText}`);
+        }
+        
+        result = await predictionRes.json();
         
         console.log('✅ AI prediction complete!');
         console.log('Result structure:', {
           hasData: !!result?.data,
-          dataLength: result?.data?.length,
-          dataType: typeof result?.data
+          dataLength: Array.isArray(result?.data) ? result.data.length : 'not array',
         });
       } catch (predictionError) {
         console.error('❌ Prediction error:', predictionError.message);
-        console.error('Error details:', predictionError);
         
         // Check specific error types
         if (predictionError.message?.includes('timeout') || predictionError.message?.includes('ECONNREFUSED')) {

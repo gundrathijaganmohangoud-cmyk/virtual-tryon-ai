@@ -93,8 +93,6 @@ router.post('/generate', protect, async (req, res) => {
     console.log('🤖 AI Try-On: Fetching images...');
 
     try {
-      const { Client } = await import('@gradio/client');
-
       // Fetch images with proper error handling
       let modelBlob, garmentBlob;
       try {
@@ -123,9 +121,7 @@ router.post('/generate', protect, async (req, res) => {
         });
       }
 
-      console.log('✅ Images fetched! Connecting to AI model...');
-
-      // Debug: Check if HF_TOKEN is set
+      // Validate HF_TOKEN
       if (!process.env.HF_TOKEN) {
         console.error('❌ HF_TOKEN is not set in environment variables');
         return res.status(500).json({ 

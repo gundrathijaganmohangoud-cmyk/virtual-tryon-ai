@@ -11,6 +11,50 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+// Health check endpoint - verify HF token and connection
+router.get('/health', async (req, res) => {
+  try {
+    console.log('🏥 Health Check: Verifying setup...');
+    
+    const checks = {
+      hf_token_set: !!process.env.HF_TOKEN,
+      cloudinary_configured: !!(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY),
+      hf_token_format: process.env.HF_TOKEN ? process.env.HF_TOKEN.startsWith('hf_') : false,
+    };
+    
+    console.log('Health checks:', checks);
+    
+    if (checks.hf_token_set && checks.hf_token_format) {
+      try {
+        const { Client } = await import('@gradio/client');
+        console.log('Attempting Gradio space connection for health check...');
+        
+        const testClient = await Client.connect('yisol/IDM-VTON', {
+          hf_token: process.env.HF_TOKEN,
+        });
+        
+        checks.gradio_connected = true;
+        console.log('✅ Gradio space is accessible');
+      } catch (err) {
+        checks.gradio_connected = false;
+        checks.gradio_error = err.message;
+        console.error('❌ Gradio connection failed:', err.message);
+      }
+    }
+    
+    const allHealthy = checks.hf_token_set && checks.hf_token_format && checks.cloudinary_configured;
+    
+    res.status(allHealthy ? 200 : 503).json({
+      status: allHealthy ? 'healthy' : 'degraded',
+      checks,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Health check error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 const fetchImageAsBlob = async (url) => {
   try {
     const response = await fetch(url);
@@ -102,20 +146,46 @@ router.post('/generate', protect, async (req, res) => {
       console.log('✅ HF_TOKEN is set');
 
       let client;
-      try {
-        console.log('Attempting to connect to yisol/IDM-VTON...');
-        client = await Client.connect('yisol/IDM-VTON', {
-          hf_token: process.env.HF_TOKEN,
-        });
-        console.log('✅ Successfully connected to Hugging Face space');
-      } catch (connectionError) {
-        console.error('❌ HuggingFace connection error:', connectionError);
-        console.error('Error message:', connectionError.message);
-        console.error('Error stack:', connectionError.stack);
+      const maxRetries = 3;
+      let lastError;
+      
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          console.log(`🔄 Attempt ${attempt}/${maxRetries}: Connecting to yisol/IDM-VTON...`);
+          
+          client = await Client.connect('yisol/IDM-VTON', {
+            hf_token: process.env.HF_TOKEN,
+            headers: {
+              'User-Agent': 'VirtualTryOnAI/1.0',
+            },
+          });
+          
+          console.log('✅ Successfully connected to Hugging Face space');
+          break;
+        } catch (connectionError) {
+          lastError = connectionError;
+          console.error(`❌ Connection attempt ${attempt} failed:`, connectionError.message);
+          
+          if (attempt < maxRetries) {
+            const waitTime = Math.pow(2, attempt) * 1000; // Exponential backoff
+            console.log(`⏳ Waiting ${waitTime}ms before retry...`);
+            await new Promise(resolve => setTimeout(resolve, waitTime));
+          }
+        }
+      }
+      
+      if (!client) {
+        console.error('❌ Failed to connect after all retries:', lastError?.message);
+        console.error('Common issues:');
+        console.error('1. HF_TOKEN is invalid or expired');
+        console.error('2. Gradio space "yisol/IDM-VTON" is offline or private');
+        console.error('3. Network connectivity issue from Render to HuggingFace');
+        console.error('4. HuggingFace quota exceeded');
+        
         return res.status(503).json({ 
-          message: 'AI service temporarily unavailable. Please try again later.',
-          error: connectionError.message,
-          details: 'Check if HF_TOKEN is valid and has access to the IDM-VTON space'
+          message: 'AI service temporarily unavailable. Gradio space connection failed.',
+          error: lastError?.message,
+          troubleshooting: 'Verify HF_TOKEN is valid and the yisol/IDM-VTON space is accessible'
         });
       }
 
@@ -123,23 +193,38 @@ router.post('/generate', protect, async (req, res) => {
 
       let result;
       try {
-        result = await client.predict('/tryon', [
-          { background: modelBlob, layers: [], composite: null },
+        console.log('Preparing inputs for prediction...');
+        console.log('Model image type:', modelBlob.constructor.name);
+        console.log('Garment image type:', garmentBlob.constructor.name);
+        
+        const predictionData = [
+          modelBlob,
           garmentBlob,
           'upper body clothing',
           true,
           false,
           30,
           42,
-        ]);
+        ];
+        
+        console.log('Sending prediction request...');
+        result = await client.predict('/tryon', predictionData);
+        
+        console.log('✅ AI prediction complete!');
+        console.log('Result structure:', {
+          hasData: !!result?.data,
+          dataLength: result?.data?.length,
+          dataType: typeof result?.data
+        });
       } catch (predictionError) {
-        console.error('Prediction error:', predictionError);
+        console.error('❌ Prediction error:', predictionError.message);
+        console.error('Error details:', predictionError);
         
         // Check specific error types
         if (predictionError.message?.includes('timeout') || predictionError.message?.includes('ECONNREFUSED')) {
           return res.status(503).json({ 
             message: 'AI processing timeout. Please try with a smaller image or try again later.',
-            error: 'Service temporarily busy'
+            error: 'Service timeout'
           });
         }
         
@@ -150,10 +235,9 @@ router.post('/generate', protect, async (req, res) => {
           });
         }
 
+        // Re-throw for outer catch to handle
         throw predictionError;
       }
-
-      console.log('✅ AI prediction complete!');
 
       if (!result?.data || result.data.length === 0) {
         return res.status(500).json({ message: 'AI model did not return valid results' });

@@ -91,19 +91,31 @@ router.post('/generate', protect, async (req, res) => {
 
       console.log('✅ Images fetched! Connecting to AI model...');
 
+      // Debug: Check if HF_TOKEN is set
+      if (!process.env.HF_TOKEN) {
+        console.error('❌ HF_TOKEN is not set in environment variables');
+        return res.status(500).json({ 
+          message: 'Server configuration error: HF_TOKEN not found.',
+          error: 'Missing authentication token'
+        });
+      }
+      console.log('✅ HF_TOKEN is set');
+
       let client;
       try {
+        console.log('Attempting to connect to yisol/IDM-VTON...');
         client = await Client.connect('yisol/IDM-VTON', {
           hf_token: process.env.HF_TOKEN,
-          headers: {
-            'Authorization': `Bearer ${process.env.HF_TOKEN}`,
-          },
         });
+        console.log('✅ Successfully connected to Hugging Face space');
       } catch (connectionError) {
-        console.error('HuggingFace connection error:', connectionError);
+        console.error('❌ HuggingFace connection error:', connectionError);
+        console.error('Error message:', connectionError.message);
+        console.error('Error stack:', connectionError.stack);
         return res.status(503).json({ 
           message: 'AI service temporarily unavailable. Please try again later.',
-          error: connectionError.message 
+          error: connectionError.message,
+          details: 'Check if HF_TOKEN is valid and has access to the IDM-VTON space'
         });
       }
 

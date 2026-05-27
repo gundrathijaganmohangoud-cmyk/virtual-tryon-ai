@@ -150,8 +150,21 @@ router.post('/generate', protect, async (req, res) => {
         console.log('🔌 Attempting to call Gradio API...');
         
         // Convert blobs to base64 for API call
-        const modelBase64 = Buffer.from(await modelBlob.arrayBuffer()).toString('base64');
-        const garmentBase64 = Buffer.from(await garmentBlob.arrayBuffer()).toString('base64');
+        const modelBuffer = await modelBlob.arrayBuffer();
+        const garmentBuffer = await garmentBlob.arrayBuffer();
+        
+        console.log('Image sizes:', {
+          model: `${(modelBuffer.byteLength / 1024 / 1024).toFixed(2)}MB`,
+          garment: `${(garmentBuffer.byteLength / 1024 / 1024).toFixed(2)}MB`
+        });
+
+        const modelBase64 = Buffer.from(modelBuffer).toString('base64');
+        const garmentBase64 = Buffer.from(garmentBuffer).toString('base64');
+        
+        console.log('Base64 encoded sizes:', {
+          model: `${(modelBase64.length / 1024 / 1024).toFixed(2)}MB`,
+          garment: `${(garmentBase64.length / 1024 / 1024).toFixed(2)}MB`
+        });
         
         const payload = {
           data: [
@@ -181,7 +194,40 @@ router.post('/generate', protect, async (req, res) => {
           ),
         ]);
         
-        result = await predictionRes.json();
+        // Check response status BEFORE trying to parse JSON
+        if (!predictionRes.ok) {
+          const errorText = await predictionRes.text();
+          console.error(`❌ Gradio API Error ${predictionRes.status}:`, errorText.slice(0, 300));
+          
+          if (predictionRes.status === 401) {
+            return res.status(503).json({
+              message: 'Authentication failed with HuggingFace.',
+              error: 'Invalid or expired HF_TOKEN',
+              troubleshooting: 'Verify HF_TOKEN is valid at https://huggingface.co/settings/tokens'
+            });
+          }
+          
+          if (predictionRes.status === 503) {
+            return res.status(503).json({
+              message: 'Hugging Face space is currently unavailable or offline.',
+              error: 'HF Space Error: ' + errorText.slice(0, 200),
+              troubleshooting: 'Check space status at https://huggingface.co/spaces/yisol/IDM-VTON'
+            });
+          }
+          
+          throw new Error(`Gradio API returned ${predictionRes.status}: ${errorText.slice(0, 200)}`);
+        }
+        
+        // Now safely parse JSON
+        let result;
+        try {
+          result = await predictionRes.json();
+        } catch (parseError) {
+          console.error('❌ Failed to parse prediction response:', parseError.message);
+          const responseText = await predictionRes.text();
+          console.error('Raw response:', responseText.slice(0, 500));
+          throw new Error(`Invalid JSON response from AI: ${parseError.message}`);
+        }
         
         console.log('✅ AI prediction complete!');
         console.log('Result structure:', {
@@ -292,12 +338,22 @@ router.post('/generate', protect, async (req, res) => {
 
     } catch (predictionError) {
       console.error('Prediction Error:', predictionError.message);
+      console.error('Full error:', predictionError);
       
       // Check if it's a timeout or rate limit issue
       if (predictionError.message?.includes('timeout') || predictionError.message?.includes('429')) {
         return res.status(503).json({ 
           message: 'AI service is busy. Please try again in a few moments.',
           error: 'Service temporarily unavailable' 
+        });
+      }
+
+      // Check if it's an invalid JSON error (likely bad response from AI)
+      if (predictionError.message?.includes('JSON') || predictionError.message?.includes('parse')) {
+        return res.status(503).json({
+          message: 'The AI service returned an invalid response. Please try again.',
+          error: 'AI service error - invalid response',
+          troubleshooting: 'The Hugging Face space may be experiencing issues. Try again in a few moments.'
         });
       }
 

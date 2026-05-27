@@ -96,7 +96,30 @@ const TryOn = () => {
     if (!falRes.ok) {
       const errorText = await falRes.text();
       console.error('Faltryon error response:', errorText, falRes.status);
-      if (falRes.status === 401) {\n        toast.error('Session expired. Please login again.');\n        navigate('/login');\n        return;\n      }\n      throw new Error(`Server error (${falRes.status}): ${errorText.slice(0, 100)}`);\n    }
+      
+      // Parse error message from response
+      let errorMessage = 'AI generation failed';
+      try {
+        const errorData = JSON.parse(errorText);
+        errorMessage = errorData.message || errorData.error || 'AI generation failed';
+      } catch (e) {
+        errorMessage = errorText || `Server error (${falRes.status})`;
+      }
+      
+      if (falRes.status === 401) {
+        toast.error('Session expired. Please login again.');
+        navigate('/login');
+        return;
+      } else if (falRes.status === 503) {
+        toast.error('🤖 AI service is busy. Try again in a few moments.');
+        throw new Error('AI service temporarily unavailable');
+      } else if (falRes.status === 429) {
+        toast.error('⏳ Too many requests. Please wait before trying again.');
+        throw new Error('Rate limited - please wait');
+      } else {
+        throw new Error(`${errorMessage}`);
+      }
+    }
 
     const falData = await falRes.json();
     console.log('Faltryon response:', falData);
@@ -112,9 +135,12 @@ const TryOn = () => {
 
   } catch (err) {
     console.error('AI Try-On error:', err);
-    toast.error(`AI failed: ${err.message || 'Unknown error occurred'
-    console.error(err);
-    toast.error(`AI failed: ${err.message}`);
+    const errorMsg = err.message || 'Unknown error occurred';
+    
+    // Don't show duplicate errors
+    if (!errorMsg.includes('temporarily unavailable') && !errorMsg.includes('Rate limited')) {
+      toast.error(`AI failed: ${errorMsg}`);
+    }
   }
 
   setProcessing(false);

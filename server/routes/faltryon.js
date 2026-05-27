@@ -25,27 +25,35 @@ router.get('/health', async (req, res) => {
     
     if (checks.hf_token_set && checks.hf_token_format) {
       try {
-        // Test HF token by calling the space
+        // Test HF token by calling the space with timeout
         console.log('Testing Gradio space accessibility...');
         
-        const testRes = await fetch('https://yisol-idm-vton.hf.space/api/predict', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${process.env.HF_TOKEN}`,
-          },
-          body: JSON.stringify({ data: [] }),
-          timeout: 10000,
-        });
+        const testRes = await Promise.race([
+          fetch('https://yisol-idm-vton.hf.space/api/predict', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${process.env.HF_TOKEN}`,
+            },
+            body: JSON.stringify({ data: [] }),
+          }),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Health check timeout')), 10000)
+          ),
+        ]);
         
+        const responseText = await testRes.text();
         checks.gradio_accessible = testRes.status < 500;
         checks.gradio_status = testRes.status;
+        checks.gradio_response_preview = responseText.slice(0, 100);
         console.log(`✅ Gradio space responded with status ${testRes.status}`);
       } catch (err) {
         checks.gradio_accessible = false;
         checks.gradio_error = err.message;
         console.error('❌ Gradio connection test failed:', err.message);
       }
+    } else {
+      console.warn('⚠️ HF_TOKEN not properly configured');
     }
     
     const allHealthy = checks.hf_token_set && checks.hf_token_format && checks.cloudinary_configured && checks.gradio_accessible;
@@ -53,10 +61,33 @@ router.get('/health', async (req, res) => {
     res.status(allHealthy ? 200 : 503).json({
       status: allHealthy ? 'healthy' : 'degraded',
       checks,
+      recommendations: !allHealthy ? [
+        !checks.hf_token_set && 'Set HF_TOKEN in .env file (get from https://huggingface.co/settings/tokens)',
+        !checks.hf_token_format && 'HF_TOKEN must start with "hf_"',
+        !checks.cloudinary_configured && 'Configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY',
+        !checks.gradio_accessible && 'Gradio space is inaccessible. Check token validity or space status.'
+      ].filter(Boolean) : [],
       timestamp: new Date().toISOString()
     });
   } catch (error) {
     console.error('Health check error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Simplified check endpoint - just check if HF_TOKEN is valid
+router.get('/check-token', async (req, res) => {
+  try {
+    const hasToken = !!process.env.HF_TOKEN;
+    const isValid = hasToken && process.env.HF_TOKEN.startsWith('hf_');
+    
+    res.json({
+      has_token: hasToken,
+      is_valid: isValid,
+      token_preview: hasToken ? `${process.env.HF_TOKEN.slice(0, 10)}...` : 'NOT SET',
+      help: !isValid ? 'Go to https://huggingface.co/settings/tokens and create a new token, then set HF_TOKEN in .env' : 'Token looks valid'
+    });
+  } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
@@ -200,10 +231,36 @@ router.post('/generate', protect, async (req, res) => {
           console.error(`❌ Gradio API Error ${predictionRes.status}:`, errorText.slice(0, 300));
           
           if (predictionRes.status === 401) {
+            console.error('❌ HF_TOKEN is invalid or expired');
             return res.status(503).json({
               message: 'Authentication failed with HuggingFace.',
               error: 'Invalid or expired HF_TOKEN',
-              troubleshooting: 'Verify HF_TOKEN is valid at https://huggingface.co/settings/tokens'
+              troubleshooting: [
+                '1. Go to https://huggingface.co/settings/tokens',
+                '2. Create a new token (if needed)',
+                '3. Copy the token and update HF_TOKEN in .env',
+                '4. Restart the server'
+              ],
+              diagnostic_url: '/api/faltryon/check-token'
+            });
+          }
+          
+          if (predictionRes.status === 500) {
+            console.error('❌ Gradio space returned 500 error');
+            return res.status(503).json({
+              message: 'AI service returned an error. This could be due to:',
+              error: 'Gradio API 500 Internal Server Error',
+              possible_causes: [
+                'Invalid HF_TOKEN - token may be expired or unauthorized',
+                'Gradio space temporarily offline - try again in a few minutes',
+                'Payload format incorrect - the AI model may not accept the input format'
+              ],
+              troubleshooting: [
+                '1. Check HF_TOKEN validity at /api/faltryon/check-token',
+                '2. Verify token at https://huggingface.co/settings/tokens',
+                '3. Try again in a few moments',
+                '4. Check space status at https://huggingface.co/spaces/yisol/IDM-VTON'
+              ]
             });
           }
           

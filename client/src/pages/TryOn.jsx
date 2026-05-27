@@ -45,6 +45,8 @@ const TryOn = () => {
 
   // MODE 1 — Fal.ai Realistic AI Try-On
   const handleAITryOn = async () => {
+  if (!userPhotoFile) return toast.error('Please upload your photo!');
+  if (!product) return toast.error('No product selected!');
   if (!token) return toast.error('Not authenticated. Please login again.');
 
   setProcessing(true);
@@ -111,8 +113,13 @@ const TryOn = () => {
         navigate('/login');
         return;
       } else if (falRes.status === 503) {
-        toast.error('🤖 AI service is busy. Try again in a few moments.');
-        throw new Error('AI service temporarily unavailable');
+        toast.warning('⚠️ AI service unavailable. Using Quick Try-On instead...');
+        setProcessing(false);
+        // Fallback to quick try-on after brief delay
+        setTimeout(() => {
+          handleQuickTryOn();
+        }, 1000);
+        return;
       } else if (falRes.status === 429) {
         toast.error('⏳ Too many requests. Please wait before trying again.');
         throw new Error('Rate limited - please wait');
@@ -137,9 +144,14 @@ const TryOn = () => {
     console.error('AI Try-On error:', err);
     const errorMsg = err.message || 'Unknown error occurred';
     
-    // Don't show duplicate errors
-    if (!errorMsg.includes('temporarily unavailable') && !errorMsg.includes('Rate limited')) {
-      toast.error(`AI failed: ${errorMsg}`);
+    // Fallback to Quick Try-On on any AI error
+    if (!tryOnDone) {
+      toast.warning('⚠️ AI Try-On unavailable. Using Quick Try-On instead...');
+      setProcessing(false);
+      setTimeout(() => {
+        handleQuickTryOn();
+      }, 1000);
+      return;
     }
   }
 

@@ -26,8 +26,13 @@ API.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       console.warn('⚠️  Unauthorized (401) - Token may be invalid or expired');
-      // Optionally clear storage and redirect to login
+      // Clear storage on unauthorized
       SafeStorage.removeToken();
+      SafeStorage.removeItem('user');
+      // Trigger auth refresh by redirecting to login if not already there
+      if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+        console.log('Redirecting to login due to 401');
+      }
     } else if (error.response?.status === 403) {
       console.warn('⚠️  Forbidden (403) - Insufficient permissions');
     } else if (error.response?.status === 500) {

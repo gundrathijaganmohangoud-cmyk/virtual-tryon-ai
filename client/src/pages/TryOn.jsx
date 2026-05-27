@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { SafeStorage } from '../utils/storage';
 import { toast } from 'react-toastify';
 
 import './TryOn.css';
@@ -9,7 +8,7 @@ import './TryOn.css';
 
 
 const TryOn = () => {
-  const { user } = useAuth();
+  const { user, token, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const product = location.state?.product || null;
@@ -25,11 +24,13 @@ const TryOn = () => {
   const [step, setStep] = useState(1);
 
   useEffect(() => {
-    if (!user) {
-      toast.error('Please login to use Try-On');
-      navigate('/login');
+    if (!authLoading) {
+      if (!user || !token) {
+        toast.error('Please login to use Try-On');
+        navigate('/login');
+      }
     }
-  }, [user]);
+  }, [user, token, authLoading, navigate]);
 
   const handlePhotoChange = (e) => {
     const file = e.target.files[0];
@@ -44,8 +45,7 @@ const TryOn = () => {
 
   // MODE 1 — Fal.ai Realistic AI Try-On
   const handleAITryOn = async () => {
-  if (!userPhotoFile) return toast.error('Please upload your photo!');
-  if (!product) return toast.error('No product selected!');
+  if (!token) return toast.error('Not authenticated. Please login again.');
 
   setProcessing(true);
   toast.info('🤖 Uploading photo to AI...');
@@ -58,41 +58,48 @@ const TryOn = () => {
     const uploadRes = await fetch(`${import.meta.env.VITE_API_URL}/api/tryon/upload-photo`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${SafeStorage.getToken()}`,
+        'Authorization': `Bearer ${token}`,
       },
       body: formData,
     });
 
+    if (!uploadRes.ok) {
+      if (uploadRes.status === 401) {
+        toast.error('Session expired. Please login again.');
+        navigate('/login');
+        return;
+      }
+      throw new Error(`Upload failed with status ${uploadRes.status}`);
+    }
+
     const uploadData = await uploadRes.json();
 
     if (!uploadData.photoUrl) {
-      throw new Error('Photo upload failed');
+      throw new Error('Photo upload failed - no URL returned');
     }
 
     toast.info('🤖 AI is generating realistic try-on... (30 seconds)');
 
     // Step 2 - Call Fal.ai via backend
     const falRes = await fetch(`${import.meta.env.VITE_API_URL}/api/faltryon/generate`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${SafeStorage.getToken()}`,
-  },
-  body: JSON.stringify({
-    modelImageUrl: uploadData.photoUrl,
-    garmentImageUrl: product.image,
-  }),
-});
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        modelImageUrl: uploadData.photoUrl,
+        garmentImageUrl: product.image,
+      }),
+    });
 
-// Check if response is ok before parsing
-if (!falRes.ok) {
-  const errorText = await falRes.text();
-  console.error('Faltryon error response:', errorText);
-  throw new Error(`Server error (${falRes.status}): ${errorText.slice(0, 100)}`);
-}
+    if (!falRes.ok) {
+      const errorText = await falRes.text();
+      console.error('Faltryon error response:', errorText, falRes.status);
+      if (falRes.status === 401) {\n        toast.error('Session expired. Please login again.');\n        navigate('/login');\n        return;\n      }\n      throw new Error(`Server error (${falRes.status}): ${errorText.slice(0, 100)}`);\n    }
 
-const falData = await falRes.json();
-console.log('Faltryon response:', falData);
+    const falData = await falRes.json();
+    console.log('Faltryon response:', falData);
 
     if (falData?.resultUrl) {
       setResultImage(falData.resultUrl);
@@ -100,10 +107,12 @@ console.log('Faltryon response:', falData);
       setStep(3);
       toast.success('🎉 Realistic AI Try-On complete!');
     } else {
-      throw new Error(falData.message || 'AI generation failed');
+      throw new Error(falData?.message || 'AI generation failed');
     }
 
   } catch (err) {
+    console.error('AI Try-On error:', err);
+    toast.error(`AI failed: ${err.message || 'Unknown error occurred'
     console.error(err);
     toast.error(`AI failed: ${err.message}`);
   }

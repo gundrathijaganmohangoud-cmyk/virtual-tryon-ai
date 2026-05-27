@@ -11,11 +11,18 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Load token and user from storage on app initialization
     const savedToken = SafeStorage.getToken();
     const savedUser = SafeStorage.getItem('user');
     if (savedToken && savedUser) {
-      setToken(savedToken);
-      setUser(JSON.parse(savedUser));
+      try {
+        setToken(savedToken);
+        setUser(JSON.parse(savedUser));
+      } catch (error) {
+        console.error('Error loading saved auth:', error);
+        SafeStorage.removeToken();
+        SafeStorage.removeItem('user');
+      }
     }
     setLoading(false);
   }, []);

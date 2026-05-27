@@ -92,13 +92,22 @@ router.post('/generate', protect, async (req, res) => {
 
     console.log('🤖 AI Try-On: Fetching images...');
 
+    const fetchWithTimeout = (url, timeoutMs) => {
+      return Promise.race([
+        fetch(url),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Fetch timeout')), timeoutMs)
+        ),
+      ]);
+    };
+
     try {
       // Fetch images with proper error handling
       let modelBlob, garmentBlob;
       try {
         const [modelRes, garmentRes] = await Promise.all([
-          fetch(modelImageUrl, { timeout: 15000 }),
-          fetch(garmentImageUrl, { timeout: 15000 }),
+          fetchWithTimeout(modelImageUrl, 15000),
+          fetchWithTimeout(garmentImageUrl, 15000),
         ]);
 
         if (!modelRes.ok) {
@@ -158,39 +167,19 @@ router.post('/generate', protect, async (req, res) => {
         
         console.log('📤 Sending prediction request to Gradio space...');
         
-        const predictionRes = await fetch(spaceUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${process.env.HF_TOKEN}`,
-          },
-          body: JSON.stringify(payload),
-          timeout: 120000, // 2 minutes for AI processing
-        });
-        
-        if (!predictionRes.ok) {
-          const errorText = await predictionRes.text();
-          console.error(`❌ Gradio API Error ${predictionRes.status}:`, errorText);
-          
-          // More helpful error messages
-          if (predictionRes.status === 401) {
-            return res.status(503).json({
-              message: 'Authentication failed with HuggingFace.',
-              error: 'Invalid or expired HF_TOKEN',
-              troubleshooting: 'Verify HF_TOKEN is valid at https://huggingface.co/settings/tokens'
-            });
-          }
-          
-          if (predictionRes.status === 503) {
-            return res.status(503).json({
-              message: 'Hugging Face space is currently unavailable or offline.',
-              error: 'HF Space Error: ' + errorText.slice(0, 200),
-              troubleshooting: 'Check space status at https://huggingface.co/spaces/yisol/IDM-VTON'
-            });
-          }
-          
-          throw new Error(`Gradio API returned ${predictionRes.status}: ${errorText}`);
-        }
+        const predictionRes = await Promise.race([
+          fetch(spaceUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${process.env.HF_TOKEN}`,
+            },
+            body: JSON.stringify(payload),
+          }),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('AI prediction timeout')), 120000)
+          ),
+        ]);
         
         result = await predictionRes.json();
         
@@ -268,7 +257,12 @@ router.post('/generate', protect, async (req, res) => {
         // Try to fetch and upload the image to Cloudinary
         console.log('📥 Fetching result image:', resultImageUrl);
         
-        const resultRes = await fetch(resultImageUrl, { timeout: 30000 });
+        const resultRes = await Promise.race([
+          fetch(resultImageUrl),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Result image fetch timeout')), 30000)
+          ),
+        ]);
         
         if (!resultRes.ok) {
           throw new Error(`Failed to fetch result image: ${resultRes.status}`);

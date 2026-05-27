@@ -7,29 +7,40 @@ const CartContext = createContext();
 export const useCart = () => useContext(CartContext);
 
 export const CartProvider = ({ children }) => {
-  const { token } = useAuth();
+  const { token, loading: authLoading } = useAuth();
   const [cart, setCart] = useState(null);
   const [cartCount, setCartCount] = useState(0);
+  const [cartLoading, setCartLoading] = useState(false);
 
   useEffect(() => {
-    if (token) {
+    // Only attempt to fetch cart after auth has finished loading and token exists
+    if (!authLoading && token) {
       fetchCart();
-    } else {
+    } else if (!authLoading && !token) {
       setCart(null);
       setCartCount(0);
     }
-  }, [token]);
+  }, [token, authLoading]);
 
   const fetchCart = async () => {
     try {
+      setCartLoading(true);
       const res = await API.get('/api/cart');
       setCart(res.data);
       const itemCount = res.data?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
       setCartCount(itemCount);
     } catch (err) {
       console.error('Error fetching cart:', err.response?.status, err.message);
-      setCart(null);
-      setCartCount(0);
+      if (err.response?.status === 401) {
+        // Token is invalid, clear it
+        setCart(null);
+        setCartCount(0);
+      } else {
+        setCart(null);
+        setCartCount(0);
+      }
+    } finally {
+      setCartLoading(false);
     }
   };
 
@@ -79,7 +90,7 @@ export const CartProvider = ({ children }) => {
   };
 
   return (
-    <CartContext.Provider value={{ cart, cartCount, addToCart, updateQuantity, removeItem, clearCart, fetchCart }}>
+    <CartContext.Provider value={{ cart, cartCount, cartLoading, addToCart, updateQuantity, removeItem, clearCart, fetchCart }}>
       {children}
     </CartContext.Provider>
   );

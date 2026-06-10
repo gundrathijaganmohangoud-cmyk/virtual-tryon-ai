@@ -29,7 +29,7 @@ router.get('/health', async (req, res) => {
         console.log('Testing Gradio space accessibility...');
         
         const testRes = await Promise.race([
-          fetch('https://yisol-idm-vton.hf.space/api/predict', {
+          fetch('https://yisol-idm-vton.hf.space/run/predict', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

@@ -176,7 +176,7 @@ router.post('/generate', protect, async (req, res) => {
       let result;
       try {
         // Use direct HTTP API instead of Gradio client to avoid config resolution issues
-        const spaceUrl = 'https://yisol-idm-vton.hf.space/api/predict';
+        const spaceUrl = 'https://yisol-idm-vton.hf.space/run/predict';
         
         console.log('🔌 Attempting to call Gradio API...');
         
@@ -198,16 +198,16 @@ router.post('/generate', protect, async (req, res) => {
         });
         
         const payload = {
-          data: [
-            `data:image/jpeg;base64,${modelBase64}`,
-            `data:image/jpeg;base64,${garmentBase64}`,
-            'upper body clothing',
-            true,
-            false,
-            30,
-            42,
-          ]
-        };
+  data: [
+    { image: `data:image/jpeg;base64,${modelBase64}`, mask: null },
+    `data:image/jpeg;base64,${garmentBase64}`,
+    'Short Sleeve Round Neck T-shirts',
+    true,
+    false,
+    30,
+    42,
+  ]
+};
         
         console.log('📤 Sending prediction request to Gradio space...');
         

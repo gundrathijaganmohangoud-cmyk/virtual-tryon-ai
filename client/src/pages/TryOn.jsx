@@ -97,7 +97,6 @@ const TryOn = () => {
 
     if (!falRes.ok) {
       const errorText = await falRes.text();
-      console.error('Faltryon error response:', errorText, falRes.status);
       
       // Parse error message from response
       let errorMessage = 'AI generation failed';
@@ -107,18 +106,23 @@ const TryOn = () => {
       } catch (e) {
         errorMessage = errorText || `Server error (${falRes.status})`;
       }
-      
-      if (falRes.status === 401) {
-        toast.error('Session expired. Please login again.');
-        navigate('/login');
-        return;
-      } else if (falRes.status === 503) {
+
+      if (falRes.status === 503) {
+        console.warn('Faltryon unavailable, using quick try-on fallback:', errorMessage);
         toast.warning('⚠️ AI service unavailable. Using Quick Try-On instead...');
         setProcessing(false);
         // Fallback to quick try-on after brief delay
         setTimeout(() => {
           handleQuickTryOn();
         }, 1000);
+        return;
+      }
+
+      console.error('Faltryon error response:', errorText, falRes.status);
+      
+      if (falRes.status === 401) {
+        toast.error('Session expired. Please login again.');
+        navigate('/login');
         return;
       } else if (falRes.status === 429) {
         toast.error('⏳ Too many requests. Please wait before trying again.');

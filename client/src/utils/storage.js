@@ -1,80 +1,69 @@
 // Safe storage utility that handles tracking prevention blocking
 
+const memoryStorage = new Map();
+
+const canUseStorage = (storage) => {
+  try {
+    const testKey = '__storage_test__';
+    storage.setItem(testKey, '1');
+    storage.removeItem(testKey);
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+
+const hasLocalStorage = typeof window !== 'undefined' && canUseStorage(window.localStorage);
+const hasSessionStorage = typeof window !== 'undefined' && canUseStorage(window.sessionStorage);
+
+const getStorageValue = (key) => {
+  if (hasLocalStorage) {
+    return window.localStorage.getItem(key);
+  }
+
+  if (hasSessionStorage) {
+    return window.sessionStorage.getItem(key);
+  }
+
+  return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+};
+
+const setStorageValue = (key, value) => {
+  if (hasLocalStorage) {
+    window.localStorage.setItem(key, value);
+    return;
+  }
+
+  if (hasSessionStorage) {
+    window.sessionStorage.setItem(key, value);
+    return;
+  }
+
+  memoryStorage.set(key, value);
+};
+
+const removeStorageValue = (key) => {
+  if (hasLocalStorage) {
+    window.localStorage.removeItem(key);
+  }
+
+  if (hasSessionStorage) {
+    window.sessionStorage.removeItem(key);
+  }
+
+  memoryStorage.delete(key);
+};
+
 export const SafeStorage = {
-  getToken: () => {
-    try {
-      return localStorage.getItem('token');
-    } catch (error) {
-      console.warn('localStorage access blocked, trying sessionStorage:', error);
-      try {
-        return sessionStorage.getItem('token');
-      } catch (e) {
-        console.warn('sessionStorage also blocked');
-        return null;
-      }
-    }
-  },
+  getToken: () => getStorageValue('token'),
 
-  setToken: (token) => {
-    try {
-      localStorage.setItem('token', token);
-    } catch (error) {
-      console.warn('localStorage blocked, using sessionStorage:', error);
-      try {
-        sessionStorage.setItem('token', token);
-      } catch (e) {
-        console.warn('sessionStorage also blocked');
-      }
-    }
-  },
+  setToken: (token) => setStorageValue('token', token),
 
-  removeToken: () => {
-    try {
-      localStorage.removeItem('token');
-    } catch (error) {
-      console.warn('localStorage access blocked');
-    }
-    try {
-      sessionStorage.removeItem('token');
-    } catch (error) {
-      console.warn('sessionStorage access blocked');
-    }
-  },
+  removeToken: () => removeStorageValue('token'),
 
-  getItem: (key) => {
-    try {
-      return localStorage.getItem(key);
-    } catch (error) {
-      try {
-        return sessionStorage.getItem(key);
-      } catch (e) {
-        return null;
-      }
-    }
-  },
+  getItem: (key) => getStorageValue(key),
 
-  setItem: (key, value) => {
-    try {
-      localStorage.setItem(key, value);
-    } catch (error) {
-      try {
-        sessionStorage.setItem(key, value);
-      } catch (e) {
-        console.warn(`Could not store ${key}`);
-      }
-    }
-  },
+  setItem: (key, value) => setStorageValue(key, value),
 
-  removeItem: (key) => {
-    try {
-      localStorage.removeItem(key);
-    } catch (error) {
-      console.warn('localStorage access blocked');
-    }
-    try {
-      sessionStorage.removeItem(key);
-    } catch (error) {
-      console.warn('sessionStorage access blocked');
-    }
-  },
+  removeItem: (key) => removeStorageValue(key),
 };

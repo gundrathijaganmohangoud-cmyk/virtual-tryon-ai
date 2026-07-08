@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const fs = require('fs');
+const path = require('path');
 const connectDB = require('./config/db');
 
 const authRoutes = require('./routes/auth');
@@ -48,6 +50,21 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/tryon', tryonRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/faltryon', faltryonRoutes);
+
+const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
+const clientIndexPath = path.join(clientDistPath, 'index.html');
+
+if (fs.existsSync(clientIndexPath)) {
+  app.use(express.static(clientDistPath));
+
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+      return next();
+    }
+
+    res.sendFile(clientIndexPath);
+  });
+}
 
 const PORT = process.env.PORT || 5000;
 

@@ -155,15 +155,19 @@ router.post('/generate', protect, async (req, res) => {
     const modelBase64   = `data:image/jpeg;base64,${modelBuffer.toString('base64')}`;
     const garmentBase64 = `data:image/jpeg;base64,${garmentBuffer.toString('base64')}`;
 
-    // ── 5. Call Gradio API with CORRECT payload ─────────────────────────────
-    // IDM-VTON expects: [humanImage, garmentImage, description, is_checked, is_checked_crop, steps, seed]
-    // humanImage must be a plain base64 data URI string (NOT an object)
+    // ── 5. Call Gradio API with the ImageEditor-shaped payload ─────────────
+    // IDM-VTON's first input is gr.ImageEditor, which expects an object with
+    // background/layers/composite rather than a bare image string.
     const GRADIO_URL = 'https://yisol-idm-vton.hf.space/run/predict';
 
     const payload = {
       fn_index: 0,
       data: [
-        modelBase64,                          // human/model image (plain base64 string)
+        {
+          background: modelBase64,
+          layers: [],
+          composite: null,
+        },
         garmentBase64,                        // garment image (plain base64 string)
         'Short Sleeve Round Neck T-shirts',   // garment description
         true,                                  // is_checked (use auto-mask)

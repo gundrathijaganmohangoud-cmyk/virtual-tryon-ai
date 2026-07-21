@@ -25,13 +25,21 @@ const uploadBufferToCloudinary = (buffer) => {
 };
 
 // ─── Fetch with Timeout Helper ────────────────────────────────────────────────
-const fetchWithTimeout = (url, options = {}, timeoutMs = 15000) => {
-  return Promise.race([
-    fetch(url, options),
-    new Promise((_, reject) =>
-      setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs}ms`)), timeoutMs)
-    ),
-  ]);
+const fetchWithTimeout = async (url, options = {}, timeoutMs = 15000) => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error(`Request timed out after ${timeoutMs}ms`);
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 };
 
 // ─── GET /api/faltryon/check-token ───────────────────────────────────────────
@@ -151,129 +159,59 @@ router.post('/generate', protect, async (req, res) => {
       });
     }
 
-    // ── 4. Convert to base64 ────────────────────────────────────────────────
-    const modelBase64   = `data:image/jpeg;base64,${modelBuffer.toString('base64')}`;
-    const garmentBase64 = `data:image/jpeg;base64,${garmentBuffer.toString('base64')}`;
+    // ── 4. Call IDM-VTON via official Gradio client ─────────────────────────
+    console.log('📤 Sending request to IDM-VTON via @gradio/client...');
 
-    // ── 5. Call Gradio API with the ImageEditor-shaped payload ─────────────
-    // IDM-VTON's first input is gr.ImageEditor, which expects an object with
-    // background/layers/composite rather than a bare image string.
-    const GRADIO_URL = 'https://yisol-idm-vton.hf.space/run/predict';
+    let result;
+    try {
+      const { Client } = await import('@gradio/client');
 
-    const payload = {
-      fn_index: 0,
-      data: [
+      const client = await Client.connect('yisol/IDM-VTON', {
+        hf_token: HF_TOKEN,
+      });
+
+      const modelBlob = new Blob([modelBuffer], { type: 'image/jpeg' });
+      const garmentBlob = new Blob([garmentBuffer], { type: 'image/jpeg' });
+
+      result = await client.predict('/tryon', [
         {
-          background: modelBase64,
+          background: modelBlob,
           layers: [],
           composite: null,
         },
-        garmentBase64,                        // garment image (plain base64 string)
-        'Short Sleeve Round Neck T-shirts',   // garment description
-        true,                                  // is_checked (use auto-mask)
-        true,                                  // is_checked_crop (auto-crop)
-        20,                                    // denoising steps (20 is fast, 30 is better quality)
-        42,                                    // seed
-      ],
-    };
-
-    console.log('📤 Sending request to IDM-VTON Gradio space...');
-
-    let predictionRes;
-    try {
-      predictionRes = await fetchWithTimeout(
-        GRADIO_URL,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${HF_TOKEN}`,
-          },
-          body: JSON.stringify(payload),
-        },
-        120000 // 2 minute timeout for AI processing
-      );
-    } catch (timeoutError) {
-      console.error('❌ Request timed out:', timeoutError.message);
+        garmentBlob,
+        'Short Sleeve Round Neck T-shirts',
+        true,
+        true,
+        20,
+        42,
+      ]);
+    } catch (gradioError) {
+      console.error('❌ Gradio client error:', gradioError);
       return res.status(503).json({
-        message: 'AI processing timed out. The Hugging Face space may be busy or asleep.',
+        message: 'IDM-VTON try-on failed.',
+        details: gradioError.message,
+        possible_causes: [
+          'Space is sleeping (free HF Spaces spin down)',
+          'Invalid endpoint or parameter names',
+          'HF token missing/invalid for gated/private Space',
+          'GPU quota exceeded on free tier',
+        ],
         troubleshooting: [
-          '1. Visit https://huggingface.co/spaces/yisol/IDM-VTON to wake the space',
-          '2. Wait 1-2 minutes and try again',
+          '1. Visit https://huggingface.co/spaces/yisol/IDM-VTON and Wake it up',
+          '2. Run client.view_api() to confirm endpoint name and inputs',
+          '3. Check /api/faltryon/check-token',
         ],
       });
     }
 
-    // ── 6. Handle API errors ────────────────────────────────────────────────
-    if (!predictionRes.ok) {
-      const errorText = await predictionRes.text();
-      console.error(`❌ Gradio API error ${predictionRes.status}:`, errorText.slice(0, 300));
-
-      if (predictionRes.status === 401) {
-        return res.status(503).json({
-          message: 'HuggingFace authentication failed. Your HF_TOKEN is invalid or expired.',
-          troubleshooting: [
-            '1. Go to https://huggingface.co/settings/tokens',
-            '2. Delete the old token and create a new one',
-            '3. Enable: Read repos + Inference Providers permissions',
-            '4. Update HF_TOKEN in server/.env',
-            '5. Restart the server',
-          ],
-        });
-      }
-
-      if (predictionRes.status === 500) {
-        return res.status(503).json({
-          message: 'IDM-VTON space returned an internal error.',
-          possible_causes: [
-            'Payload format mismatch',
-            'Space is temporarily overloaded',
-            'GPU quota exceeded on the free tier',
-          ],
-          troubleshooting: [
-            '1. Check space status: https://huggingface.co/spaces/yisol/IDM-VTON',
-            '2. Try again in a few minutes',
-            '3. Check HF_TOKEN at /api/faltryon/check-token',
-          ],
-        });
-      }
-
-      if (predictionRes.status === 503) {
-        return res.status(503).json({
-          message: 'Hugging Face space is currently offline or sleeping.',
-          troubleshooting: [
-            '1. Visit https://huggingface.co/spaces/yisol/IDM-VTON',
-            '2. Click "Wake up" if the space is sleeping',
-            '3. Try again after 1-2 minutes',
-          ],
-        });
-      }
-
-      return res.status(500).json({
-        message: `Gradio API returned an unexpected error: ${predictionRes.status}`,
-        error: errorText.slice(0, 300),
-      });
-    }
-
-    // ── 7. Parse response ───────────────────────────────────────────────────
-    let result;
-    try {
-      result = await predictionRes.json();
-    } catch (parseError) {
-      console.error('❌ Failed to parse Gradio response:', parseError.message);
-      return res.status(503).json({
-        message: 'AI service returned an unreadable response. Try again.',
-        error: parseError.message,
-      });
-    }
-
-    console.log('✅ Prediction complete! Result structure:', {
+    console.log('✅ Prediction complete!', {
       hasData: !!result?.data,
       dataLength: Array.isArray(result?.data) ? result.data.length : 'not an array',
       firstItemType: result?.data?.[0] ? typeof result.data[0] : 'none',
     });
 
-    // ── 8. Extract result image URL ─────────────────────────────────────────
+    // ── 5. Extract result image URL ─────────────────────────────────────────
     if (!result?.data || result.data.length === 0) {
       return res.status(500).json({ message: 'AI model returned no results. Try again.' });
     }
@@ -298,7 +236,7 @@ router.post('/generate', protect, async (req, res) => {
       });
     }
 
-    // ── 9. Upload result to Cloudinary ──────────────────────────────────────
+    // ── 6. Upload result to Cloudinary ──────────────────────────────────────
     try {
       console.log('📤 Uploading result to Cloudinary...');
       const resultRes = await fetchWithTimeout(resultImageUrl, {}, 30000);

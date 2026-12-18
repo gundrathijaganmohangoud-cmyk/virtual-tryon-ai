@@ -12,13 +12,15 @@ router.get('/', protect, async (req, res) => {
     }
     res.json(cart);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 });
 
 // Add item to cart
 router.post('/add', protect, async (req, res) => {
-  const { productId, quantity, size, color } = req.body;
+  const { productId, quantity = 1, size, color } = req.body;
+  if (typeof productId !== 'string' || !/^[a-f0-9]{24}$/i.test(productId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || typeof size !== 'string' || size.length > 30 || (color != null && (typeof color !== 'string' || color.length > 50))) return res.status(400).json({message:'Invalid cart item'});
+  if (!await require('../models/Product').exists({_id: productId})) return res.status(404).json({message:'Product not found'});
 
   try {
     let cart = await Cart.findOne({ user: req.user._id });
@@ -35,7 +37,8 @@ router.post('/add', protect, async (req, res) => {
     );
 
     if (existingItem) {
-      existingItem.quantity += quantity || 1;
+      if (existingItem.quantity + quantity > 99) return res.status(400).json({message:'Quantity limit exceeded'});
+      existingItem.quantity += quantity;
     } else {
       cart.items.push({ product: productId, quantity: quantity || 1, size, color });
     }
@@ -44,13 +47,14 @@ router.post('/add', protect, async (req, res) => {
     cart = await Cart.findOne({ user: req.user._id }).populate('items.product');
     res.json(cart);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 });
 
 // Update item quantity
 router.put('/update', protect, async (req, res) => {
   const { itemId, quantity } = req.body;
+  if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) return res.status(400).json({message:'Invalid quantity'});
 
   try {
     const cart = await Cart.findOne({ user: req.user._id });
@@ -69,7 +73,7 @@ router.put('/update', protect, async (req, res) => {
     const updatedCart = await Cart.findOne({ user: req.user._id }).populate('items.product');
     res.json(updatedCart);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 });
 
@@ -84,7 +88,7 @@ router.delete('/remove/:itemId', protect, async (req, res) => {
     const updatedCart = await Cart.findOne({ user: req.user._id }).populate('items.product');
     res.json(updatedCart);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 });
 
@@ -98,7 +102,7 @@ router.delete('/clear', protect, async (req, res) => {
     await cart.save();
     res.json({ message: 'Cart cleared', cart });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 });
 

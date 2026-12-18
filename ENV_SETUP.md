@@ -9,9 +9,9 @@ PORT=5000
 NODE_ENV=production
 
 # MongoDB (Choose ONE of these naming conventions)
-MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/virtual-tryon?retryWrites=true&w=majority
+MONGO_URI=mongodb+srv://USERNAME:PASSWORD@cluster.mongodb.net/virtual-tryon?retryWrites=true&w=majority
 # OR if Render uses different naming:
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/virtual-tryon?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@cluster.mongodb.net/virtual-tryon?retryWrites=true&w=majority
 
 # JWT Authentication
 JWT_SECRET=your_super_secret_jwt_key_2024_change_this
@@ -22,7 +22,7 @@ CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
 # Hugging Face AI Model Token
-HF_TOKEN=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+HF_TOKEN=HF_TOKEN_REDACTED
 
 # FAL.ai (Alternative/Backup AI service)
 FAL_API_KEY=your_fal_api_key_here
@@ -52,7 +52,7 @@ FAL_API_KEY=your_fal_api_key_here
 1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
 2. Create a project and cluster
 3. Click "Connect" → "Drivers"
-4. Copy connection string: `mongodb+srv://username:password@...`
+4. Copy connection string: `mongodb+srv://USERNAME:PASSWORD@...`
 
 ### Cloudinary
 1. Go to [Cloudinary Console](https://cloudinary.com/console)

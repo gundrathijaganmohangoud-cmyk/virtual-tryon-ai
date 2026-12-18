@@ -5,13 +5,14 @@ const getProducts = async (req, res) => {
   try {
     const { category, search, sort } = req.query;
     let query = {};
+    if ((category && typeof category !== 'string') || (search && (typeof search !== 'string' || search.length > 100))) return res.status(400).json({message:'Invalid search'});
 
     if (category) {
       query.category = category;
     }
 
     if (search) {
-      query.name = { $regex: search, $options: 'i' };
+      query.name = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
     }
 
     let sortOption = { createdAt: -1 };
@@ -19,11 +20,11 @@ const getProducts = async (req, res) => {
     if (sort === 'price_high') sortOption = { price: -1 };
     if (sort === 'rating') sortOption = { rating: -1 };
 
-    const products = await Product.find(query).sort(sortOption);
+    const products = await Product.find(query).sort(sortOption).limit(200);
     res.status(200).json(products);
 
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 };
 
@@ -37,7 +38,7 @@ const getProduct = async (req, res) => {
     res.status(200).json(product);
 
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 };
 
@@ -68,7 +69,7 @@ const createProduct = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 };
 
@@ -80,7 +81,7 @@ const updateProduct = async (req, res) => {
       return res.status(404).json({ message: 'Product not found' });
     }
 
-    const updates = { ...req.body };
+    const updates = Object.fromEntries(Object.entries(req.body).filter(([key]) => ['name','description','price','category','sizes','colors','stock'].includes(key)));
     if (req.file) {
       updates.image = req.file.path;
     }
@@ -94,7 +95,7 @@ const updateProduct = async (req, res) => {
     const updatedProduct = await Product.findByIdAndUpdate(
       req.params.id,
       updates,
-      { new: true }
+      { new: true, runValidators: true }
     );
 
     res.status(200).json({
@@ -103,7 +104,7 @@ const updateProduct = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 };
 
@@ -119,7 +120,7 @@ const deleteProduct = async (req, res) => {
     res.status(200).json({ message: 'Product deleted successfully' });
 
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Request failed' });
   }
 };
 

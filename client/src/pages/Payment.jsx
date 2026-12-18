@@ -10,7 +10,7 @@ const Payment = () => {
 
   const { shippingAddress, cart, cartTotal } = location.state || {};
 
-  const [paymentMethod, setPaymentMethod] = useState('Card');
+  const [paymentMethod, setPaymentMethod] = useState('COD');
   const [processing, setProcessing] = useState(false);
   const [card, setCard] = useState({
     number: '',
@@ -47,8 +47,7 @@ const Payment = () => {
       const res = await API.post('/api/orders', {
         shippingAddress,
         paymentMethod: paymentMethod,
-        paymentStatus: paymentMethod === 'Card' ? 'Paid' : 'Pending',
-      });
+              });
 
       toast.success('Order placed successfully! 🎉');
       navigate('/order-success', { state: { order: res.data.order } });
@@ -80,10 +79,10 @@ const Payment = () => {
           <div className="payment-methods">
             <div
               className={`method-card ${paymentMethod === 'Card' ? 'active' : ''}`}
-              onClick={() => setPaymentMethod('Card')}
+              aria-disabled="true"
             >
               <span>💳</span>
-              <span>Credit / Debit Card</span>
+              <span>Card payments unavailable</span>
             </div>
             <div
               className={`method-card ${paymentMethod === 'COD' ? 'active' : ''}`}

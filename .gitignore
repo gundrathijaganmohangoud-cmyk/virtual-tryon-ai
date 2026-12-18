@@ -2,3 +2,7 @@
 .env.local
 node_modules
 *.log
+.env.*
+!.env.example
+dist/
+*-audit.json

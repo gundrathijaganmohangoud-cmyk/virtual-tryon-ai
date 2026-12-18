@@ -23,7 +23,7 @@ The HuggingFace token in your `.env` file is either:
 
 #### Step 2: Update Your .env File
 ```env
-HF_TOKEN=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+HF_TOKEN=HF_TOKEN_REDACTED
 ```
 ⚠️ Make sure it starts with `hf_`
 

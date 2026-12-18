@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const admin = require('../middleware/adminMiddleware');
 const protect = require('../middleware/authMiddleware');
 const cloudinary = require('cloudinary').v2;
 require('dotenv').config();
@@ -30,7 +31,8 @@ const fetchWithTimeout = async (url, options = {}, timeoutMs = 15000) => {
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    if (!validImageUrl(url) && !(new URL(url).origin === 'https://yisol-idm-vton.hf.space')) throw new Error('Unsupported image URL');
+    return await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(timeoutMs) });
   } catch (error) {
     if (error.name === 'AbortError') {
       throw new Error(`Request timed out after ${timeoutMs}ms`);
@@ -43,7 +45,7 @@ const fetchWithTimeout = async (url, options = {}, timeoutMs = 15000) => {
 };
 
 // ─── GET /api/faltryon/check-token ───────────────────────────────────────────
-router.get('/check-token', async (req, res) => {
+router.get('/check-token', protect, admin, async (req, res) => {
   try {
     const token = process.env.HF_TOKEN;
     const hasToken = !!token;
@@ -52,18 +54,17 @@ router.get('/check-token', async (req, res) => {
     res.json({
       has_token: hasToken,
       is_valid: isValid,
-      token_preview: hasToken ? `${token.slice(0, 10)}...` : 'NOT SET',
       help: !isValid
         ? 'Go to https://huggingface.co/settings/tokens and create a new token, then set HF_TOKEN in .env'
         : 'Token looks valid',
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Unavailable' });
   }
 });
 
 // ─── GET /api/faltryon/health ─────────────────────────────────────────────────
-router.get('/health', async (req, res) => {
+router.get('/health', protect, admin, async (req, res) => {
   try {
     const token = process.env.HF_TOKEN;
     const checks = {
@@ -101,7 +102,7 @@ router.get('/health', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Unavailable' });
   }
 });
 
@@ -114,16 +115,16 @@ router.post('/generate', protect, async (req, res) => {
     if (!modelImageUrl || !garmentImageUrl) {
       return res.status(400).json({ message: 'Both modelImageUrl and garmentImageUrl are required.' });
     }
-    if (!modelImageUrl.startsWith('http') || !garmentImageUrl.startsWith('http')) {
+    if (![modelImageUrl, garmentImageUrl].every(validImageUrl)) {
       return res.status(400).json({ message: 'Image URLs must start with http/https.' });
     }
 
     // ── 2. Validate HF_TOKEN ────────────────────────────────────────────────
     const HF_TOKEN = process.env.HF_TOKEN;
     if (!HF_TOKEN || !HF_TOKEN.startsWith('hf_')) {
-      console.error('❌ HF_TOKEN is missing or invalid in .env');
+      console.error('Request failed');
       return res.status(500).json({
-        message: 'Server configuration error: HF_TOKEN is missing or invalid.',
+        message: 'Service unavailable',
         troubleshooting: [
           '1. Open server/.env',
           '2. Set HF_TOKEN=hf_yourtoken',
@@ -132,7 +133,6 @@ router.post('/generate', protect, async (req, res) => {
       });
     }
 
-    console.log('✅ HF_TOKEN is set:', HF_TOKEN.slice(0, 10) + '...');
 
     // ── 3. Fetch both images ────────────────────────────────────────────────
     console.log('📥 Fetching model and garment images...');
@@ -147,15 +147,15 @@ router.post('/generate', protect, async (req, res) => {
       if (!modelRes.ok) throw new Error(`Model image fetch failed with status ${modelRes.status}`);
       if (!garmentRes.ok) throw new Error(`Garment image fetch failed with status ${garmentRes.status}`);
 
-      modelBuffer = Buffer.from(await modelRes.arrayBuffer());
-      garmentBuffer = Buffer.from(await garmentRes.arrayBuffer());
+      modelBuffer = await readImage(modelRes);
+      garmentBuffer = await readImage(garmentRes);
 
       console.log(`✅ Images fetched — model: ${(modelBuffer.length / 1024).toFixed(1)}KB, garment: ${(garmentBuffer.length / 1024).toFixed(1)}KB`);
     } catch (fetchError) {
-      console.error('❌ Image fetch error:', fetchError.message);
+      console.error('Request failed');
       return res.status(400).json({
         message: 'Failed to fetch one or both images. Ensure the URLs are publicly accessible.',
-        error: fetchError.message,
+        error: 'Unavailable',
       });
     }
 
@@ -187,10 +187,10 @@ router.post('/generate', protect, async (req, res) => {
         42,
       ]);
     } catch (gradioError) {
-      console.error('❌ Gradio client error:', gradioError);
+      console.error('Request failed');
       return res.status(503).json({
         message: 'IDM-VTON try-on failed.',
-        details: gradioError.message,
+        details: 'Unavailable',
         possible_causes: [
           'Space is sleeping (free HF Spaces spin down)',
           'Invalid endpoint or parameter names',
@@ -232,7 +232,7 @@ router.post('/generate', protect, async (req, res) => {
     if (!resultImageUrl) {
       return res.status(500).json({
         message: 'Could not extract a result image from the AI response.',
-        debug: JSON.stringify(imageData).slice(0, 200),
+        debug: 'Unavailable',
       });
     }
 
@@ -243,7 +243,7 @@ router.post('/generate', protect, async (req, res) => {
 
       if (!resultRes.ok) throw new Error(`Failed to fetch result image: ${resultRes.status}`);
 
-      const resultBuffer = Buffer.from(await resultRes.arrayBuffer());
+      const resultBuffer = await readImage(resultRes);
       const cloudinaryUrl = await uploadBufferToCloudinary(resultBuffer);
 
       console.log('✅ Uploaded to Cloudinary:', cloudinaryUrl);
@@ -262,13 +262,20 @@ router.post('/generate', protect, async (req, res) => {
     }
 
   } catch (error) {
-    console.error('❌ Fatal error in /generate:', error);
+    console.error('Request failed');
     res.status(500).json({
       message: 'Unexpected server error in virtual try-on service.',
-      error: error.message,
+      error: 'Unavailable',
     });
   }
 });
 
+function validImageUrl(value) {
+ try { const u = new URL(value); return u.protocol === 'https:' && u.hostname === 'res.cloudinary.com' && !u.port && !u.username && !u.password && u.pathname.startsWith('/' + process.env.CLOUDINARY_CLOUD_NAME + '/image/upload/'); } catch { return false; }
+}
+async function readImage(response) {
+ const chunks=[]; let size=0;
+ for await (const chunk of response.body) { size+=chunk.length; if(size>5*1024*1024) throw new Error('Image too large'); chunks.push(chunk); }
+ return Buffer.concat(chunks);
+}
 module.exports = router;
-

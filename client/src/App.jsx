@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Products from './pages/Products';
@@ -13,6 +13,8 @@ import Payment from './pages/Payment';
 import OrderSuccess from './pages/OrderSuccess';
 import Orders from './pages/Orders';
 
+import { useAuth } from './context/AuthContext';
+function AdminGate() { const {user, loading} = useAuth(); return loading ? null : user?.role === 'admin' ? <Admin /> : <Navigate to="/login" replace />; }
 function App() {
   return (
     <>
@@ -23,7 +25,7 @@ function App() {
         <Route path="/products/:id" element={<ProductDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route path="/admin" element={<AdminGate />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/tryon" element={<TryOn />} />
         <Route path="/checkout" element={<Checkout />} />

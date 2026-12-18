@@ -100,7 +100,7 @@
 - **Cause**: MONGO_URI not set or incorrect
 - **Solution**:
   1. Check Render Environment has MONGO_URI
-  2. Verify MongoDB URI format: `mongodb+srv://user:pass@cluster.mongodb.net/db?retryWrites=true&w=majority`
+  2. Verify MongoDB URI format: `mongodb+srv://USERNAME:PASSWORD@cluster.mongodb.net/db?retryWrites=true&w=majority`
   3. Check IP is whitelisted in MongoDB Atlas
 
 ### Issue: Cloudinary upload failing
@@ -122,7 +122,7 @@ PORT=5000
 NODE_ENV=production
 
 # Database
-MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/virtual-tryon?retryWrites=true&w=majority
+MONGO_URI=mongodb+srv://USERNAME:PASSWORD@cluster.mongodb.net/virtual-tryon?retryWrites=true&w=majority
 
 # Authentication
 JWT_SECRET=your-random-secret-key-here-change-this-in-production
@@ -133,7 +133,7 @@ CLOUDINARY_API_KEY=your-api-key
 CLOUDINARY_API_SECRET=your-api-secret
 
 # HuggingFace
-HF_TOKEN=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+HF_TOKEN=HF_TOKEN_REDACTED
 ```
 
 ### Client (.env.local or Vite config)

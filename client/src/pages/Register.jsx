@@ -19,7 +19,8 @@ const Register = () => {
     e.preventDefault();
     if (!form.name || !form.email || !form.password) return toast.error('Please fill all fields!');
     if (form.password !== form.confirm) return toast.error('Passwords do not match!');
-    if (form.password.length < 6) return toast.error('Password must be at least 6 characters!');
+    if (form.password.length < 12) return toast.error('Password must be at least 12 characters!');
+    if (new TextEncoder().encode(form.password).length > 72) return toast.error('Password must be at most 72 UTF-8 bytes.');
     setLoading(true);
     try {
       const res = await API.post('/api/auth/register', {
@@ -106,7 +107,9 @@ const Register = () => {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   name="password"
-                  placeholder="Create a password (min 6 chars)"
+                  placeholder="Create a password (min 12 chars)"
+                  minLength={12}
+                  required
                   value={form.password}
                   onChange={handleChange}
                 />
